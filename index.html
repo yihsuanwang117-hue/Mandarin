@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>中文 Stroop 叫色測驗 - 華語教學互動工具</title>
+  <style>
+    /* ==========================================================================
+       1. 基礎設計系統與手機優先響應式排版 (Zero-Dependency CSS3)
+       ========================================================================== */
+    :root {
+      --bg-page: #F1F5F9;
+      --bg-surface: #FFFFFF;
+      --bg-card-slate: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --accent-primary: #4F46E5;
+      --accent-hover: #4338CA;
+      --accent-soft: #EEF2FF;
+      --success-bg: #DCFCE7;
+      --success-border: #16A34A;
+      --success-text: #14532D;
+      --danger-bg: #FEE2E2;
+      --danger-border: #DC2626;
+      --danger-text: #7F1D1D;
+      --border-light: #CBD5E1;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 手機螢幕分享黃金比例容器 */
+    .app-shell {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* 頂部精簡控制列 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid #E2E8F0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border-light);
+      background: #F8FAFC;
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    /* 可收合設定抽屜 */
+    .settings-drawer {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-md);
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .settings-drawer.open {
+      display: flex;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .setting-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 6px;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--accent-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #CBD5E1;
+      border-radius: 24px;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent-primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    .color-pool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .color-chip-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .color-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .preset-links {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-pill-btn {
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 主畫面卡片區 */
+    .panel {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 模式選擇頁籤 */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .mode-tab {
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      border-color: var(--accent-primary);
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+    }
+
+    .mode-tab-title {
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .mode-tab-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Stroop 任務規則切換 */
+    .rule-box {
+      background: #FFF1F2;
+      border: 1.5px solid #FECDD3;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rule-box-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #9F1239;
+    }
+
+    .rule-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .rule-btn {
+      border: 2px solid #FDA4AF;
+      background: #FFFFFF;
+      color: #881337;
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .rule-btn.active {
+      background: #E11D48;
+      border-color: #BE123C;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(225, 29, 72, 0.25);
+    }
+
+    .summary-strip {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .primary-cta {
+      width: 100%;
+      border: none;
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .primary-cta:hover {
+      background: var(--accent-hover);
+    }
+
+    .primary-cta:active {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       2. 測驗進行中畫面 (Active Quiz Stage)
+       ========================================================================== */
+    .quiz-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .status-header {
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      border: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-pill {
+      background: var(--accent-soft);
+      color: var(--accent-primary);
+      font-weight: 900;
+      font-size: 14px;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .stopwatch-pill {
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 900;
+      font-size: 18px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .abort-btn {
+      border: 1px solid var(--border-light);
+      background: #F8FAFC;
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #CBD5E1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-primary);
+      width: 10%;
+      transition: width 0.25s ease;
+    }
+
+    .active-rule-banner {
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 900;
+      border: 1.5px solid;
+    }
+
+    .active-rule-banner.rule-color {
+      background: #FFF1F2;
+      border-color: #FDA4AF;
+      color: #9F1239;
+    }
+
+    .active-rule-banner.rule-meaning {
+      background: #EEF2FF;
+      border-color: #C7D2FE;
+      color: #3730A3;
+    }
+
+    /* 中央高對比度題目卡 (#E2E8F0 淺石板灰底 + 內陰影 + 深色外框) */
+    .prompt-card {
+      background-color: var(--bg-card-slate);
+      border: 3px solid #94A3B8;
+      box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.08), var(--shadow-sm);
+      border-radius: var(--radius-lg);
+      min-height: 185px;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .prompt-pinyin {
+      font-size: 20px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .prompt-word {
+      font-size: clamp(3.5rem, 14vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* 白色與黃色文字在淺石板灰底上加上微弱深色輪廓陰影，手機螢幕分享極度清晰 */
+    .text-outline-light {
+      text-shadow: 0 2px 4px rgba(15, 23, 42, 0.45), 0 0 1px rgba(15, 23, 42, 0.7);
+    }
+
+    /* 題目卡正下方回饋橫幅 */
+    .feedback-banner {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1.5px solid #E2E8F0;
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .feedback-banner.is-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .feedback-banner.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    /* 2x2 大尺寸觸控選項網格 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .option-btn {
+      min-height: 76px;
+      border-radius: var(--radius-md);
+      border: 2.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-size: 21px;
+      font-weight: 900;
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 3px 0 #CBD5E1;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #CBD5E1;
+    }
+
+    .option-btn.flash-correct {
+      background: #22C55E !important;
+      border-color: #15803D !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 3px 0 #15803D !important;
+    }
+
+    .option-btn.flash-wrong {
+      border-color: #DC2626 !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.35) !important;
+    }
+
+    .option-swatch-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* 動畫效果 */
+    @keyframes horizontalShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    .shake-card {
+      animation: horizontalShake 0.35s ease-in-out;
+      border-color: #DC2626 !important;
+    }
+
+    @keyframes pulsePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .pop-card {
+      animation: pulsePop 0.25s ease-out;
+      border-color: #16A34A !important;
+    }
+
+    /* ==========================================================================
+       3. 結算成績畫面 (Result Summary Screen)
+       ========================================================================== */
+    .result-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trophy-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: #FEF3C7;
+      color: #D97706;
+      font-size: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: var(--radius-md);
+      padding: 12px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-primary);
+    }
+
+    .review-box {
+      background: #FFF1F2;
+      border: 1.5px solid #FECDD3;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #9F1239;
+    }
+
+    .review-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .review-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid #FDA4AF;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #881337;
+    }
+
+    .perfect-box {
+      background: var(--success-bg);
+      border: 1.5px solid var(--success-border);
+      color: var(--success-text);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .secondary-cta {
+      border: 2px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      padding: 14px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* 懸浮提示 Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部精簡控制列 -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">色</div>
+        <div>
+          <div class="brand-title">中文 Stroop 叫色測驗</div>
+          <div class="brand-sub">手機點擊過關版 • 10色字庫</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-sound" class="icon-btn active" type="button" aria-label="切換音效">🔊 音效</button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-expanded="false">⚙️ 設定</button>
+      </div>
+    </header>
+
+    <!-- 可收合設定抽屜 (手機螢幕分享保持畫面清爽) -->
+    <section id="settings-drawer" class="settings-drawer" aria-label="測驗設定">
+      <div class="setting-group">
+        <div class="setting-label"><span>漢字顯示格式</span></div>
+        <div class="seg-control">
+          <button type="button" class="seg-btn active" data-setting="wordFormat" data-value="double">雙字全稱 (紅色)</button>
+          <button type="button" class="seg-btn" data-setting="wordFormat" data-value="single">單字簡稱 (紅)</button>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <span style="font-size: 13px; font-weight: 800; color: var(--text-primary);">顯示漢語拼音 (預設關閉測認字)</span>
+        <label class="switch">
+          <input type="checkbox" id="toggle-pinyin" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label"><span>下方 2×2 按鈕樣式</span></div>
+        <div class="seg-control">
+          <button type="button" class="seg-btn active" data-setting="btnStyle" data-value="both">色塊＋漢字</button>
+          <button type="button" class="seg-btn" data-setting="btnStyle" data-value="swatch">純色塊</button>
+          <button type="button" class="seg-btn" data-setting="btnStyle" data-value="text">純漢字</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label"><span>測驗題數</span></div>
+        <div class="seg-control">
+          <button type="button" class="seg-btn active" data-setting="questionCount" data-value="10">10 題 (全部10色)</button>
+          <button type="button" class="seg-btn" data-setting="questionCount" data-value="15">15 題</button>
+          <button type="button" class="seg-btn" data-setting="questionCount" data-value="20">20 題</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">
+          <span>自訂字庫顏色 (至少 4 色)</span>
+          <div class="preset-links">
+            <button type="button" id="preset-basic" class="mini-pill-btn">基礎6色</button>
+            <button type="button" id="preset-all" class="mini-pill-btn">全部10色</button>
+          </div>
+        </div>
+        <div id="color-pool-grid" class="color-pool-grid"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         畫面 A：開始前準備畫面
+         ======================================================================== -->
+    <main id="screen-setup" class="panel">
+      <div class="setting-group">
+        <div class="setting-label"><span>1. 選擇測驗模式</span></div>
+        <div class="mode-tabs">
+          <button type="button" class="mode-tab" data-mode="congruent">
+            <span class="mode-tab-title">字色一致</span>
+            <span class="mode-tab-desc">暖身練習</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="monochrome">
+            <span class="mode-tab-title">純黑白認字</span>
+            <span class="mode-tab-desc">純測漢字</span>
+          </button>
+          <button type="button" class="mode-tab active" data-mode="stroop">
+            <span class="mode-tab-title">Stroop 干擾</span>
+            <span class="mode-tab-desc">字色衝突挑戰</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stroop 干擾模式專屬任務切換 -->
+      <div id="stroop-rule-container" class="rule-box">
+        <div class="rule-box-title">2. 選擇 Stroop 干擾任務規則：</div>
+        <div class="rule-options">
+          <button type="button" class="rule-btn active" data-rule="color">任務：點選【字體顏色】</button>
+          <button type="button" class="rule-btn" data-rule="meaning">任務：點選【文字意思】</button>
+        </div>
+      </div>
+
+      <div class="summary-strip">
+        <span id="summary-text">字庫：全部 10 色 • 雙字全稱 • 共 10 題</span>
+        <span>⏱️ 自動計時</span>
+      </div>
+
+      <button type="button" id="btn-start" class="primary-cta">▶ 開始測驗</button>
+    </main>
+
+    <!-- ========================================================================
+         畫面 B：進行中測驗舞台 (單卡 + 2x2 大按鈕)
+         ======================================================================== -->
+    <section id="screen-quiz" class="quiz-stage hidden">
+      <div class="status-header">
+        <div id="quiz-progress-text" class="progress-pill">第 1 / 10 題</div>
+        <div id="quiz-timer" class="stopwatch-pill">00.0 秒</div>
+        <button type="button" id="btn-abort" class="abort-btn">✕ 結束</button>
+      </div>
+
+      <div class="progress-track">
+        <div id="quiz-progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div id="quiz-rule-banner" class="active-rule-banner rule-color">
+        任務：點選【字體顏色】
+      </div>
+
+      <div id="prompt-card" class="prompt-card">
+        <div id="prompt-pinyin" class="prompt-pinyin hidden">hóng sè</div>
+        <div id="prompt-word" class="prompt-word">紅色</div>
+      </div>
+
+      <div id="feedback-banner" class="feedback-banner">
+        請從下方 4 個按鈕點選正確答案
+      </div>
+
+      <div id="options-grid" class="options-grid"></div>
+    </section>
+
+    <!-- ========================================================================
+         畫面 C：結算成績畫面
+         ======================================================================== -->
+    <section id="screen-result" class="panel hidden">
+      <div class="result-header">
+        <div class="trophy-circle">🏆</div>
+        <h2 style="margin: 0; font-size: 22px; font-weight: 900;">測驗完成！</h2>
+        <div id="result-subtitle" style="font-size: 13px; font-weight: 700; color: var(--text-secondary);">
+          Stroop 干擾 • 點選【字體顏色】
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">總花費時間</div>
+          <div id="stat-time" class="stat-value">0.0 秒</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">一次答對率</div>
+          <div id="stat-accuracy" class="stat-value">100%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">點錯次數</div>
+          <div id="stat-mistakes" class="stat-value">0 次</div>
+        </div>
+      </div>
+
+      <div id="review-box" class="review-box hidden">
+        <div class="review-title">📌 需要多複習的顏色：</div>
+        <div id="review-chips" class="review-chips"></div>
+      </div>
+
+      <div id="perfect-box" class="perfect-box hidden">
+        🌟 零失誤完美通關！所有顏色都反應得非常準確！
+      </div>
+
+      <div class="result-actions">
+        <button type="button" id="btn-copy-result" class="secondary-cta">📋 複製複習清單</button>
+        <button type="button" id="btn-replay" class="primary-cta" style="padding: 14px 10px; font-size: 15px;">🔄 再玩一次</button>
+      </div>
+
+      <div style="text-align: center;">
+        <button type="button" id="btn-back-setup" class="text-link-btn">返回首頁更改模式或設定</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 提示訊息 Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 10 色完整詞彙資料庫 (嚴格依照教學需求定義)
+         ======================================================================== */
+      const COLOR_VOCAB = [
+        { id: "white",  full: "白色",   short: "白",   pinyinFull: "bái sè",     pinyinShort: "bái",     hex: "#FFFFFF", border: "#94A3B8", textOnSwatch: "#1E293B", needsOutline: true  },
+        { id: "purple", full: "紫色",   short: "紫",   pinyinFull: "zǐ sè",      pinyinShort: "zǐ",      hex: "#9333EA", border: "#7E22CE", textOnSwatch: "#FFFFFF", needsOutline: false },
+        { id: "yellow", full: "黃色",   short: "黃",   pinyinFull: "huáng sè",   pinyinShort: "huáng",   hex: "#FACC15", border: "#CA8A04", textOnSwatch: "#1E293B", needsOutline: true  },
+        { id: "green",  full: "綠色",   short: "綠",   pinyinFull: "lǜ sè",      pinyinShort: "lǜ",      hex: "#16A34A", border: "#15803D", textOnSwatch: "#FFFFFF", needsOutline: false },
+        { id: "red",    full: "紅色",   short: "紅",   pinyinFull: "hóng sè",    pinyinShort: "hóng",    hex: "#DC2626", border: "#B91C1C", textOnSwatch: "#FFFFFF", needsOutline: false },
+        { id: "brown",  full: "咖啡色", short: "咖啡", pinyinFull: "kāfēi sè",   pinyinShort: "kāfēi",   hex: "#78350F", border: "#451A03", textOnSwatch: "#FFFFFF", needsOutline: false },
+        { id: "blue",   full: "藍色",   short: "藍",   pinyinFull: "lán sè",     pinyinShort: "lán",     hex: "#2563EB", border: "#1D4ED8", textOnSwatch: "#FFFFFF", needsOutline: false },
+        { id: "orange", full: "橘色",   short: "橘",   pinyinFull: "jú sè",      pinyinShort: "jú",      hex: "#F97316", border: "#C2410C", textOnSwatch: "#FFFFFF", needsOutline: false },
+        { id: "pink",   full: "粉紅色", short: "粉紅", pinyinFull: "fěnhóng sè", pinyinShort: "fěnhóng", hex: "#EC4899", border: "#BE185D", textOnSwatch: "#FFFFFF", needsOutline: false },
+        { id: "black",  full: "黑色",   short: "黑",   pinyinFull: "hēi sè",     pinyinShort: "hēi",     hex: "#111827", border: "#000000", textOnSwatch: "#FFFFFF", needsOutline: false }
+      ];
+
+      const BASIC_SIX_IDS = ["red", "blue", "yellow", "green", "black", "white"];
+
+      /* ========================================================================
+         2. 應用程式狀態 (State Management)
+         ======================================================================== */
+      const state = {
+        mode: "stroop",               // "congruent" | "monochrome" | "stroop"
+        stroopRule: "color",          // "color" (點選字體顏色) | "meaning" (點選文字意思)
+        wordFormat: "double",         // "double" (紅色) | "single" (紅)
+        showPinyin: false,            // 預設關閉，訓練純漢字認讀
+        btnStyle: "both",             // "both" | "swatch" | "text"
+        questionCount: 10,            // 10 | 15 | 20
+        soundOn: true,
+        activeIds: COLOR_VOCAB.map(c => c.id),
+
+        // 測驗進行中狀態
+        questions: [],
+        currentIndex: 0,
+        isAdvancing: false,           // 防止連點造成跳題競態條件
+        totalMistakes: 0,
+        mistakeIds: new Set(),
+        timerStart: 0,
+        elapsedMs: 0,
+        timerHandle: null
+      };
+
+      /* ========================================================================
+         3. DOM 元素快取
+         ======================================================================== */
+      const els = {
+        btnSound: document.getElementById("btn-sound"),
+        btnSettings: document.getElementById("btn-settings"),
+        settingsDrawer: document.getElementById("settings-drawer"),
+        togglePinyin: document.getElementById("toggle-pinyin"),
+        colorPoolGrid: document.getElementById("color-pool-grid"),
+        presetBasic: document.getElementById("preset-basic"),
+        presetAll: document.getElementById("preset-all"),
+
+        screenSetup: document.getElementById("screen-setup"),
+        stroopRuleContainer: document.getElementById("stroop-rule-container"),
+        summaryText: document.getElementById("summary-text"),
+        btnStart: document.getElementById("btn-start"),
+
+        screenQuiz: document.getElementById("screen-quiz"),
+        quizProgressText: document.getElementById("quiz-progress-text"),
+        quizTimer: document.getElementById("quiz-timer"),
+        btnAbort: document.getElementById("btn-abort"),
+        quizProgressFill: document.getElementById("quiz-progress-fill"),
+        quizRuleBanner: document.getElementById("quiz-rule-banner"),
+        promptCard: document.getElementById("prompt-card"),
+        promptPinyin: document.getElementById("prompt-pinyin"),
+        promptWord: document.getElementById("prompt-word"),
+        feedbackBanner: document.getElementById("feedback-banner"),
+        optionsGrid: document.getElementById("options-grid"),
+
+        screenResult: document.getElementById("screen-result"),
+        resultSubtitle: document.getElementById("result-subtitle"),
+        statTime: document.getElementById("stat-time"),
+        statAccuracy: document.getElementById("stat-accuracy"),
+        statMistakes: document.getElementById("stat-mistakes"),
+        reviewBox: document.getElementById("review-box"),
+        reviewChips: document.getElementById("review-chips"),
+        perfectBox: document.getElementById("perfect-box"),
+        btnCopyResult: document.getElementById("btn-copy-result"),
+        btnReplay: document.getElementById("btn-replay"),
+        btnBackSetup: document.getElementById("btn-back-setup"),
+
+        toast: document.getElementById("toast")
+      };
+
+      /* ========================================================================
+         4. 安全工具函式 (Web Audio API 防護、確定性洗牌、Toast)
+         ======================================================================== */
+      let sharedAudioCtx = null;
+      function playTone(isCorrect) {
+        if (!state.soundOn) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!sharedAudioCtx) {
+            sharedAudioCtx = new AudioCtx();
+          }
+          if (sharedAudioCtx.state === "suspended") {
+            sharedAudioCtx.resume().catch(() => {});
+          }
+          const now = sharedAudioCtx.currentTime;
+          const osc = sharedAudioCtx.createOscillator();
+          const gain = sharedAudioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(sharedAudioCtx.destination);
+
+          if (isCorrect) {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          } else {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.linearRampToValueAtTime(145, now + 0.2);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          }
+        } catch (err) {
+          // 若手機瀏覽器阻擋音效則靜默略過，絕不拋出執行錯誤
+        }
+      }
+
+      // 確定性 Fisher-Yates 洗牌演算法 (無無窮迴圈風險)
+      function fisherYatesShuffle(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove("show");
+        }, 2400);
+      }
+
+      function getWordText(colorObj) {
+        return state.wordFormat === "single" ? colorObj.short : colorObj.full;
+      }
+
+      function getPinyinText(colorObj) {
+        return state.wordFormat === "single" ? colorObj.pinyinShort : colorObj.pinyinFull;
+      }
+
+      function getActiveRule() {
+        if (state.mode === "stroop") return state.stroopRule;
+        return "meaning";
+      }
+
+      function getRuleInstructionText() {
+        return getActiveRule() === "color"
+          ? "任務：點選【字體顏色】"
+          : "任務：點選【文字意思】";
+      }
+
+      /* ========================================================================
+         5. 設定抽屜與介面狀態同步
+         ======================================================================== */
+      function renderColorPoolCheckboxes() {
+        els.colorPoolGrid.innerHTML = "";
+        COLOR_VOCAB.forEach(item => {
+          const label = document.createElement("label");
+          label.className = "color-chip-label";
+
+          const left = document.createElement("span");
+          left.className = "color-chip-left";
+
+          const dot = document.createElement("span");
+          dot.className = "color-dot";
+          dot.style.backgroundColor = item.hex;
+          dot.style.border = `1.5px solid ${item.border}`;
+
+          const text = document.createElement("span");
+          text.textContent = item.full;
+
+          left.appendChild(dot);
+          left.appendChild(text);
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.value = item.id;
+          checkbox.checked = state.activeIds.includes(item.id);
+          checkbox.addEventListener("change", () => {
+            const checkedBoxes = els.colorPoolGrid.querySelectorAll("input[type='checkbox']:checked");
+            if (checkedBoxes.length < 4) {
+              checkbox.checked = true;
+              showToast("⚠️ 至少需要保留 4 種顏色才能產生四選一題目！");
+              return;
+            }
+            state.activeIds = Array.from(checkedBoxes).map(cb => cb.value);
+            updateSummaryText();
+          });
+
+          label.appendChild(left);
+          label.appendChild(checkbox);
+          els.colorPoolGrid.appendChild(label);
+        });
+      }
+
+      function applyColorPreset(ids) {
+        state.activeIds = ids.slice();
+        renderColorPoolCheckboxes();
+        updateSummaryText();
+        showToast(`已套用字庫（共 ${state.activeIds.length} 色）`);
+      }
+
+      function updateSummaryText() {
+        const poolLabel = state.activeIds.length === 10 ? "全部 10 色" : `已選 ${state.activeIds.length} 色`;
+        const formatLabel = state.wordFormat === "double" ? "雙字全稱" : "單字簡稱";
+        els.summaryText.textContent = `字庫：${poolLabel} • ${formatLabel} • 共 ${state.questionCount} 題`;
+      }
+
+      function syncSetupUI() {
+        // 模式頁籤
+        document.querySelectorAll(".mode-tab").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.mode === state.mode);
+        });
+
+        // Stroop 規則切換框顯示控制
+        if (state.mode === "stroop") {
+          els.stroopRuleContainer.classList.remove("hidden");
+        } else {
+          els.stroopRuleContainer.classList.add("hidden");
+        }
+
+        // Stroop 規則按鈕
+        document.querySelectorAll(".rule-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.rule === state.stroopRule);
+        });
+
+        // 設定抽屜分段按鈕
+        document.querySelectorAll(".seg-btn").forEach(btn => {
+          const key = btn.dataset.setting;
+          const val = btn.dataset.value;
+          const currentVal = String(state[key]);
+          btn.classList.toggle("active", val === currentVal);
+        });
+
+        updateSummaryText();
+      }
+
+      /* ========================================================================
+         6. 題庫與四選一選項生成 (完全確定性演算法，絕無無限迴圈)
+         ======================================================================== */
+      function generateQuestions() {
+        const pool = COLOR_VOCAB.filter(c => state.activeIds.includes(c.id));
+        const safePool = pool.length >= 4 ? pool : COLOR_VOCAB.slice();
+
+        // 透過多輪洗牌拼接產生題目，確保題數為 10 時 10 個顏色全數出現，且相鄰題目不重複
+        const baseList = [];
+        while (baseList.length < state.questionCount) {
+          const batch = fisherYatesShuffle(safePool);
+          if (baseList.length > 0 && batch.length > 1 && batch[0].id === baseList[baseList.length - 1].id) {
+            const swap = batch[0];
+            batch[0] = batch[1];
+            batch[1] = swap;
+          }
+          for (let i = 0; i < batch.length && baseList.length < state.questionCount; i++) {
+            baseList.push(batch[i]);
+          }
+        }
+
+        const activeRule = getActiveRule();
+
+        return baseList.map(wordObj => {
+          let inkObj = wordObj;
+
+          if (state.mode === "congruent") {
+            inkObj = wordObj;
+          } else if (state.mode === "monochrome") {
+            inkObj = { id: "mono", hex: "#1E293B", needsOutline: false };
+          } else if (state.mode === "stroop") {
+            // 確定性選出不同於字義的字體顏色
+            const candidates = safePool.filter(c => c.id !== wordObj.id);
+            inkObj = candidates[Math.floor(Math.random() * candidates.length)];
+          }
+
+          // 本題唯一正解
+          const correctObj = activeRule === "color" ? inkObj : wordObj;
+
+          // 組合 4 個選項：1 正解 + 3 干擾項
+          const optionMap = new Map();
+          optionMap.set(correctObj.id, correctObj);
+
+          // 若為 Stroop 模式，強制把衝突的另一方（字義色或字體色）放進選項製造真實干擾
+          if (state.mode === "stroop") {
+            const conflictObj = activeRule === "color" ? wordObj : inkObj;
+            if (conflictObj && conflictObj.id !== "mono") {
+              optionMap.set(conflictObj.id, conflictObj);
+            }
+          }
+
+          // 從剩餘字庫洗牌後依序補足至 4 個選項
+          const remaining = fisherYatesShuffle(safePool.filter(c => !optionMap.has(c.id)));
+          const needed = 4 - optionMap.size;
+          remaining.slice(0, needed).forEach(item => {
+            optionMap.set(item.id, item);
+          });
+
+          const options = fisherYatesShuffle(Array.from(optionMap.values()));
+
+          return {
+            word: wordObj,
+            ink: inkObj,
+            correct: correctObj,
+            options: options
+          };
+        });
+      }
+
+      /* ========================================================================
+         7. 測驗進行控制與自動碼錶
+         ======================================================================== */
+      function startTimer() {
+        stopTimer();
+        state.timerStart = performance.now();
+        state.elapsedMs = 0;
+        els.quizTimer.textContent = "00.0 秒";
+        state.timerHandle = setInterval(() => {
+          state.elapsedMs = performance.now() - state.timerStart;
+          const sec = (state.elapsedMs / 1000).toFixed(1);
+          els.quizTimer.textContent = `${sec.padStart(4, "0")} 秒`;
+        }, 50);
+      }
+
+      function stopTimer() {
+        if (state.timerHandle !== null) {
+          clearInterval(state.timerHandle);
+          state.timerHandle = null;
+        }
+      }
+
+      function startQuiz() {
+        // 收起設定抽屜，保持手機螢幕分享乾淨
+        els.settingsDrawer.classList.remove("open");
+        els.btnSettings.setAttribute("aria-expanded", "false");
+
+        state.questions = generateQuestions();
+        state.currentIndex = 0;
+        state.isAdvancing = false;
+        state.totalMistakes = 0;
+        state.mistakeIds = new Set();
+
+        els.screenSetup.classList.add("hidden");
+        els.screenResult.classList.add("hidden");
+        els.screenQuiz.classList.remove("hidden");
+
+        // 設定頂部任務規則提示條
+        const isColorRule = getActiveRule() === "color";
+        els.quizRuleBanner.className = `active-rule-banner ${isColorRule ? "rule-color" : "rule-meaning"}`;
+        els.quizRuleBanner.textContent = getRuleInstructionText();
+
+        renderCurrentCard();
+        startTimer();
+      }
+
+      function renderCurrentCard() {
+        if (state.currentIndex >= state.questions.length) {
+          finishQuiz();
+          return;
+        }
+
+        const q = state.questions[state.currentIndex];
+        const total = state.questions.length;
+        const step = state.currentIndex + 1;
+
+        els.quizProgressText.textContent = `第 ${step} / ${total} 題`;
+        els.quizProgressFill.style.width = `${(step / total) * 100}%`;
+
+        // 重置題目卡樣式
+        els.promptCard.classList.remove("shake-card", "pop-card");
+
+        // 拼音顯示
+        if (state.showPinyin) {
+          els.promptPinyin.textContent = getPinyinText(q.word);
+          els.promptPinyin.classList.remove("hidden");
+        } else {
+          els.promptPinyin.classList.add("hidden");
+        }
+
+        // 中央大字與顏色
+        els.promptWord.textContent = getWordText(q.word);
+        els.promptWord.style.color = q.ink.hex;
+        if (q.ink.needsOutline) {
+          els.promptWord.classList.add("text-outline-light");
+        } else {
+          els.promptWord.classList.remove("text-outline-light");
+        }
+
+        // 重置回饋橫幅
+        els.feedbackBanner.className = "feedback-banner";
+        els.feedbackBanner.textContent = "請從下方 4 個按鈕點選正確答案";
+
+        // 渲染 2x2 四選一大按鈕
+        els.optionsGrid.innerHTML = "";
+        q.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+
+          const wordLabel = getWordText(opt);
+
+          if (state.btnStyle === "swatch") {
+            btn.style.backgroundColor = opt.hex;
+            btn.style.borderColor = opt.border;
+            btn.style.boxShadow = `0 3px 0 ${opt.border}`;
+            btn.setAttribute("aria-label", opt.full);
+            const ring = document.createElement("span");
+            ring.style.width = "22px";
+            ring.style.height = "22px";
+            ring.style.borderRadius = "50%";
+            ring.style.border = `2px solid ${opt.textOnSwatch}`;
+            ring.style.opacity = "0.45";
+            btn.appendChild(ring);
+          } else if (state.btnStyle === "text") {
+            btn.textContent = wordLabel;
+          } else {
+            // 預設：色塊＋漢字
+            const dot = document.createElement("span");
+            dot.className = "option-swatch-dot";
+            dot.style.backgroundColor = opt.hex;
+            dot.style.border = `2px solid ${opt.border}`;
+
+            const span = document.createElement("span");
+            span.textContent = wordLabel;
+
+            btn.appendChild(dot);
+            btn.appendChild(span);
+          }
+
+          btn.addEventListener("click", () => handleOptionClick(opt, btn));
+          els.optionsGrid.appendChild(btn);
+        });
+      }
+
+      function handleOptionClick(selectedOpt, btnEl) {
+        if (state.isAdvancing) return;
+        if (state.currentIndex >= state.questions.length) return;
+
+        const q = state.questions[state.currentIndex];
+
+        if (selectedOpt.id === q.correct.id) {
+          // ✅ 答對：鎖定連點、播音效、綠色回饋、350ms 後前進
+          state.isAdvancing = true;
+          playTone(true);
+
+          btnEl.classList.add("flash-correct");
+          els.promptCard.classList.remove("shake-card");
+          els.promptCard.classList.add("pop-card");
+
+          els.feedbackBanner.className = "feedback-banner is-correct";
+          els.feedbackBanner.textContent = "✅ 答對了！";
+
+          setTimeout(() => {
+            state.currentIndex += 1;
+            state.isAdvancing = false;
+            if (state.currentIndex >= state.questions.length) {
+              finishQuiz();
+            } else {
+              renderCurrentCard();
+            }
+          }, 350);
+        } else {
+          // ❌ 答錯：停留原題、卡片左右震動、明確提示哪裡點錯
+          playTone(false);
+          state.totalMistakes += 1;
+          state.mistakeIds.add(q.correct.id);
+
+          btnEl.classList.add("flash-wrong");
+          setTimeout(() => btnEl.classList.remove("flash-wrong"), 400);
+
+          els.promptCard.classList.remove("shake-card");
+          void els.promptCard.offsetWidth; // 觸發重繪使連續點錯也能重複震動
+          els.promptCard.classList.add("shake-card");
+
+          const clickedName = getWordText(selectedOpt);
+          const ruleShort = getActiveRule() === "color" ? "【字體顏色】" : "【文字意思】";
+          els.feedbackBanner.className = "feedback-banner is-wrong";
+          els.feedbackBanner.textContent = `❌ 你點了「${clickedName}」，不對喔！請看${ruleShort}再試一次！`;
+        }
+      }
+
+      function finishQuiz() {
+        stopTimer();
+
+        els.screenQuiz.classList.add("hidden");
+        els.screenResult.classList.remove("hidden");
+
+        const totalSec = (state.elapsedMs / 1000).toFixed(1);
+        const totalQ = state.questions.length;
+        const totalClicks = totalQ + state.totalMistakes;
+        const accuracy = totalClicks > 0 ? Math.round((totalQ / totalClicks) * 100) : 100;
+
+        const modeMap = {
+          congruent: "字色一致",
+          monochrome: "純黑白認字",
+          stroop: "Stroop 干擾"
+        };
+
+        els.resultSubtitle.textContent = `${modeMap[state.mode]} • ${getRuleInstructionText()}（共 ${totalQ} 題）`;
+        els.statTime.textContent = `${totalSec} 秒`;
+        els.statAccuracy.textContent = `${accuracy}%`;
+        els.statMistakes.textContent = `${state.totalMistakes} 次`;
+
+        if (state.mistakeIds.size > 0) {
+          els.reviewBox.classList.remove("hidden");
+          els.perfectBox.classList.add("hidden");
+          els.reviewChips.innerHTML = "";
+
+          state.mistakeIds.forEach(id => {
+            const colorObj = COLOR_VOCAB.find(c => c.id === id);
+            if (!colorObj) return;
+            const chip = document.createElement("span");
+            chip.className = "review-chip";
+
+            const dot = document.createElement("span");
+            dot.className = "color-dot";
+            dot.style.backgroundColor = colorObj.hex;
+            dot.style.border = `1.5px solid ${colorObj.border}`;
+
+            const label = document.createElement("span");
+            label.textContent = `${colorObj.full} (${colorObj.pinyinFull})`;
+
+            chip.appendChild(dot);
+            chip.appendChild(label);
+            els.reviewChips.appendChild(chip);
+          });
+        } else {
+          els.reviewBox.classList.add("hidden");
+          els.perfectBox.classList.remove("hidden");
+        }
+      }
+
+      function copyReviewSummary() {
+        const totalSec = (state.elapsedMs / 1000).toFixed(1);
+        const totalQ = state.questions.length;
+        const accuracy = Math.round((totalQ / (totalQ + state.totalMistakes)) * 100);
+        const modeMap = {
+          congruent: "字色一致",
+          monochrome: "純黑白認字",
+          stroop: "Stroop 干擾"
+        };
+
+        let reviewText = "全部一次答對，零失誤！";
+        if (state.mistakeIds.size > 0) {
+          const list = Array.from(state.mistakeIds)
+            .map(id => COLOR_VOCAB.find(c => c.id === id))
+            .filter(Boolean)
+            .map(c => `${c.full}（${c.pinyinFull}）`);
+          reviewText = `需要多複習的顏色：${list.join("、")}`;
+        }
+
+        const report = [
+          "【中文 Stroop 叫色測驗結果】",
+          `模式：${modeMap[state.mode]}（${getRuleInstructionText()}）`,
+          `成績：共 ${totalQ} 題｜耗時 ${totalSec} 秒｜正確率 ${accuracy}%（點錯 ${state.totalMistakes} 次）`,
+          reviewText
+        ].join("\n");
+
+        // 優先使用相容沙盒 iframe 的 textarea 複製法
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = report;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast("📋 已複製複習清單！可直接貼上傳給學生");
+            return;
+          }
+        } catch (e) {
+          // 繼續嘗試 navigator.clipboard
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(report)
+            .then(() => showToast("📋 已複製複習清單！"))
+            .catch(() => showToast("⚠️ 複製受限，請直接螢幕截圖分享"));
+        } else {
+          showToast("⚠️ 複製受限，請直接螢幕截圖分享");
+        }
+      }
+
+      /* ========================================================================
+         8. 事件監聽綁定與啟動
+         ======================================================================== */
+      function bindEvents() {
+        els.btnSound.addEventListener("click", () => {
+          state.soundOn = !state.soundOn;
+          els.btnSound.textContent = state.soundOn ? "🔊 音效" : "🔇 靜音";
+          els.btnSound.classList.toggle("active", state.soundOn);
+        });
+
+        els.btnSettings.addEventListener("click", () => {
+          const isOpen = els.settingsDrawer.classList.toggle("open");
+          els.btnSettings.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        els.togglePinyin.addEventListener("change", () => {
+          state.showPinyin = els.togglePinyin.checked;
+        });
+
+        document.querySelectorAll(".mode-tab").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.mode = btn.dataset.mode;
+            syncSetupUI();
+          });
+        });
+
+        document.querySelectorAll(".rule-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.stroopRule = btn.dataset.rule;
+            syncSetupUI();
+          });
+        });
+
+        document.querySelectorAll(".seg-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.setting;
+            const rawVal = btn.dataset.value;
+            state[key] = key === "questionCount" ? Number(rawVal) : rawVal;
+            syncSetupUI();
+          });
+        });
+
+        els.presetBasic.addEventListener("click", () => applyColorPreset(BASIC_SIX_IDS));
+        els.presetAll.addEventListener("click", () => applyColorPreset(COLOR_VOCAB.map(c => c.id)));
+
+        els.btnStart.addEventListener("click", startQuiz);
+        els.btnReplay.addEventListener("click", startQuiz);
+
+        els.btnAbort.addEventListener("click", () => {
+          stopTimer();
+          els.screenQuiz.classList.add("hidden");
+          els.screenSetup.classList.remove("hidden");
+        });
+
+        els.btnBackSetup.addEventListener("click", () => {
+          stopTimer();
+          els.screenResult.classList.add("hidden");
+          els.screenSetup.classList.remove("hidden");
+        });
+
+        els.btnCopyResult.addEventListener("click", copyReviewSummary);
+      }
+
+      // 初始化
+      renderColorPoolCheckboxes();
+      syncSetupUI();
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
