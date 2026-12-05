@@ -953,9 +953,10 @@
       },
       {
         id: "lesson_restaurant",
-        title: "🍜 本週驗收：餐廳點餐與「再 vs 還」",
+        title: "🍜 本週驗收：餐廳點餐、拼音與「再 vs 還」",
         type: "custom",
         questions: [
+          // --- 詞義理解 ---
           { q: "出去", a: "go out", d: ["come in", "sit down", "go home"] },
           { q: "飯店", a: "restaurant / hotel", d: ["hospital", "school", "library"] },
           { q: "告訴", a: "to tell", d: ["to ask", "to listen", "to write"] },
@@ -967,16 +968,28 @@
           { q: "雞肉飯", a: "chicken rice", d: ["beef noodles", "fish soup", "fried rice"] },
           { q: "魚湯", a: "fish soup", d: ["beef soup", "tea", "water"] },
           { q: "兩個肉夠嗎？", a: "Are two meat dishes enough?", d: ["Is it delicious?", "How much is it?", "What do you want?"] },
+          // --- 語法：再 vs 還 ---
           { q: "我們下次（ ）一起來吧！", a: "再", d: ["還", "也", "都"] },
           { q: "我的漢語（ ）不好。", a: "還", d: ["再", "次", "位"] },
-          { q: "這碗雞肉飯太好吃了，我想（ ）點一碗。", a: "再", d: ["還", "很", "都"] }
+          { q: "這碗雞肉飯太好吃了，我想（ ）點一碗。", a: "再", d: ["還", "很", "都"] },
+          { q: "已經九點了，他（ ）在飯店吃飯。", a: "還", d: ["再", "又", "就"] },
+          // --- 純漢字拼音判讀（聲調與聲母精準辨析）---
+          { q: "「出去」的正確拼音是？", a: "chū qù", d: ["chū qǔ", "cū qù", "chù qū"] },
+          { q: "「告訴」的正確拼音是？", a: "gào su", d: ["kào su", "gǎo sù", "gào shù"] },
+          { q: "「有時候」的正確拼音是？", a: "yǒu shí hou", d: ["yǒu sí hou", "yòu shí hòu", "yǒu shǐ hou"] },
+          { q: "「哪些」的正確拼音是？", a: "nǎ xiē", d: ["nà xiē", "lǎ xiē", "nǎ xüē"] },
+          { q: "「牛肉麵」的正確拼音是？", a: "niú ròu miàn", d: ["liú ròu miàn", "niú yòu miàn", "niǔ ròu mián"] },
+          { q: "「雞肉飯」的正確拼音是？", a: "jī ròu fàn", d: ["qī ròu fàn", "jǐ ròu fán", "zhī ròu fàn"] },
+          { q: "「魚湯」的正確拼音是？", a: "yú tāng", d: ["yǔ tāng", "yú táng", "wú tāng"] },
+          { q: "「飯店」的正確拼音是？", a: "fàn diàn", d: ["huàn diàn", "fǎn diǎn", "fàn tiàn"] }
         ]
       },
       {
         id: "long_sentences_places_clothes",
-        title: "🧩 長句子語序與場所服裝綜合驗收",
+        title: "🧩 長句子語序、拼音與場所服裝綜合驗收",
         type: "custom",
         questions: [
+          // --- 詞義與語序 ---
           { q: "圖書館", a: "library", d: ["restaurant", "park", "hospital"] },
           { q: "襯衫", a: "shirt", d: ["pants", "shoes", "hat"] },
           { q: "裙子", a: "skirt / dress", d: ["shirt", "shoes", "jacket"] },
@@ -984,7 +997,14 @@
           { q: "哪一句的中文語序最自然？", a: "我昨天在學校旁邊的商店買了一件藍色襯衫。", d: ["我買了一件藍色襯衫昨天在學校旁邊的商店。", "我在學校旁邊的商店昨天買了一件藍色襯衫。", "昨天我買了一件藍色襯衫在學校旁邊的商店。"] },
           { q: "請選出語序正確的長句：", a: "穿粉紅色裙子的那個女生正在飯店裡喝魚湯。", d: ["那個女生正在飯店裡穿粉紅色裙子的喝魚湯。", "正在飯店裡喝魚湯穿粉紅色裙子的那個女生。", "穿粉紅色裙子的喝魚湯那個女生正在飯店裡。"] },
           { q: "雖然這家店的雞肉飯很好吃，（ ）人太多了，我們下次再來吧！", a: "可是", d: ["所以", "因為", "而且"] },
-          { q: "這件咖啡色的外套太貴了，我們去（ ）商店再看看吧！", a: "別的", d: ["哪些", "下次", "有時候"] }
+          { q: "這件咖啡色的外套太貴了，我們去（ ）商店再看看吧！", a: "別的", d: ["哪些", "下次", "有時候"] },
+          // --- 純漢字拼音判讀 ---
+          { q: "「圖書館」的正確拼音是？", a: "tú shū guǎn", d: ["dú shū guǎn", "tú sū guǎn", "tǔ shù guàn"] },
+          { q: "「襯衫」的正確拼音是？", a: "chèn shān", d: ["cèn sān", "chèng shān", "chén shǎn"] },
+          { q: "「裙子」的正確拼音是？", a: "qún zi", d: ["jún zi", "qǔn zi", "xún zi"] },
+          { q: "「外套」的正確拼音是？", a: "wài tào", d: ["wài dào", "wǎi táo", "huài tào"] },
+          { q: "「商店」的正確拼音是？", a: "shāng diàn", d: ["sāng diàn", "shàng tiàn", "chāng diàn"] },
+          { q: "「顏色」的正確拼音是？", a: "yán sè", d: ["yǎn shè", "yuán sè", "yán shě"] }
         ]
       }
     ];
@@ -1334,10 +1354,13 @@
           $("lobbyP2Status").textContent = "等待中";
         }
 
-        // Start game when teacher clicks start
+// Start game when teacher clicks start (each student gets their own random draw)
         if (room.status === "playing" && !$("viewGame").classList.contains("active-game")) {
           $("viewGame").classList.add("active-game");
-          startGameSession(room.questions, room.deckTitle, room);
+          const myQuestions = (mySeat === "p2" && room.p2Questions)
+            ? room.p2Questions
+            : (room.p1Questions || room.questions);
+          startGameSession(myQuestions, room.deckTitle, room);
         }
 
         // Sync opponent HUD and Result Comparison
@@ -1907,14 +1930,16 @@
     $("subTabArchives").addEventListener("click", () => switchTeacherTab("archives"));
     $("subTabDecks").addEventListener("click", () => switchTeacherTab("decks"));
 
-    // Teacher Creates Room for Students
+  // Teacher Creates Room for Students (Independent Random Draw for P1 & P2)
     $("btnTeacherCreateRoom").addEventListener("click", async () => {
       const deckId = $("teacherDeckSelect").value;
       const count = parseInt($("teacherCountSelect").value, 10);
       const stroopRule = $("teacherStroopRuleSelect").value;
       const roomCode = String(Math.floor(1000 + Math.random() * 9000));
 
-      const qList = buildQuestionList(deckId, count, stroopRule);
+      // 兩位學生各自獨立從章節大題庫隨機抽題，題目順序與內容不一定相同
+      const qListP1 = buildQuestionList(deckId, count, stroopRule);
+      const qListP2 = buildQuestionList(deckId, count, stroopRule);
       const deckObj = allDecks.find((d) => d.id === deckId);
       const title = deckObj ? deckObj.title : "華語測驗";
 
@@ -1923,7 +1948,9 @@
           status: "waiting",
           deckTitle: title,
           total: count,
-          questions: qList,
+          questions: qListP1,
+          p1Questions: qListP1,
+          p2Questions: qListP2,
           players: {},
           logs: [],
           createdAt: serverTimestamp()
