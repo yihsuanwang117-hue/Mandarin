@@ -2016,21 +2016,7 @@
             }
           });
           rightDiv.appendChild(delBtn);
-            const delBtn = document.createElement("button");
-            delBtn.className = "btn-sm";
-            delBtn.style.background = "#fee2e2";
-            delBtn.style.color = "var(--danger)";
-            delBtn.textContent = "🗑️ 刪除紀錄";
-            delBtn.addEventListener("click", async () => {
-              if (!confirm(`確定要從列表刪除房號 ${r.code} 的紀錄以保持版面清潔嗎？（學生個人錯題庫仍會保留）`)) return;
-              await deleteDoc(doc(db, "rooms", r.code));
-              if (currentSpectatingCode === r.code) {
-                $("liveSpectatorBox").classList.add("hidden");
-                currentSpectatingCode = null;
-              }
-            });
-            rightDiv.appendChild(delBtn);
-          }
+         
 
           row.appendChild(leftDiv);
           row.appendChild(rightDiv);
