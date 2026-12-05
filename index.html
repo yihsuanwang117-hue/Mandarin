@@ -41,7 +41,7 @@
 
     .app-container {
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -154,6 +154,31 @@
       gap: 10px;
     }
 
+    /* Role Gate Cards */
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .role-card {
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 14px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.2s, background 0.2s;
+    }
+    .role-card:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .role-card:active { transform: scale(0.98); }
+    .role-icon { font-size: 2.6rem; margin-bottom: 8px; }
+    .role-title { font-size: 1.15rem; font-weight: 800; color: var(--secondary); margin-bottom: 4px; }
+    .role-desc { font-size: 0.82rem; color: var(--muted); }
+
     /* Buttons */
     .btn {
       width: 100%;
@@ -177,6 +202,16 @@
     .btn-purple { background: var(--purple); color: #fff; }
     .btn-outline { background: #fff; border: 2px solid var(--primary); color: var(--primary); }
 
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     /* Mode Tabs */
     .tabs {
       display: grid;
@@ -186,15 +221,15 @@
       border-radius: 12px;
       margin-bottom: 14px;
     }
-    .tabs.three-col {
-      grid-template-columns: 1fr 1fr 1fr;
+    .tabs.four-col {
+      grid-template-columns: repeat(4, 1fr);
     }
     .tab-btn {
-      padding: 9px 6px;
+      padding: 9px 4px;
       border: none;
       border-radius: 9px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       background: transparent;
       color: var(--muted);
       cursor: pointer;
@@ -425,6 +460,7 @@
       margin-bottom: 8px;
       background: #f8fafc;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .badge-tag {
       font-size: 0.75rem;
@@ -444,6 +480,10 @@
       background: #fee2e2;
       color: #dc2626;
     }
+    .badge-tag.done {
+      background: #e2e8f0;
+      color: #475569;
+    }
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.55; }
@@ -457,7 +497,7 @@
 
     /* Live Feed Log for Teacher */
     .live-log-box {
-      max-height: 260px;
+      max-height: 250px;
       overflow-y: auto;
       background: #0f172a;
       color: #f8fafc;
@@ -482,95 +522,115 @@
   <div class="app-container">
     <!-- Top Header -->
     <header>
-      <div class="brand">
+      <div class="brand" style="cursor:pointer;" id="brandHomeBtn">
         <span id="dbStatusDot" class="status-dot" title="雲端資料庫連線狀態"></span>
         <span>華語互動對戰與追蹤台</span>
       </div>
       <div class="header-actions">
         <button id="btnOpenProfile" class="btn-ghost">📊 我的成績與錯題</button>
-        <button id="btnOpenAdmin" class="btn-ghost">👩‍🏫 老師中心</button>
+        <button id="btnSwitchRoleHeader" class="btn-ghost">🔄 切換身分</button>
       </div>
     </header>
 
-    <!-- VIEW 1: HOME / SETUP -->
-    <section id="viewHome" class="card">
-      <div class="tabs">
-        <button id="tabMultiplayer" class="tab-btn active">⚔️ 跨裝置雙人對戰</button>
-        <button id="tabSolo" class="tab-btn">🎯 單人計時驗收</button>
-      </div>
+    <!-- VIEW 0: ROLE SELECTION GATE -->
+    <section id="viewRoleGate" class="card">
+      <h2 style="justify-content:center; font-size:1.3rem;">請選擇你的登入身分</h2>
+      <p class="help-text" style="text-align:center; margin-bottom:12px;">
+        由老師出題建立對戰房間，學生輸入房間號碼即可同步連線驗收
+      </p>
 
-      <div class="form-group">
-        <label for="playerNameInput">你的名字（輸入固定名字，系統會自動累積你的專屬錯題與成績庫）</label>
-        <input type="text" id="playerNameInput" placeholder="例如：David / 王麗" maxlength="16" />
-      </div>
-
-      <div class="form-group">
-        <label for="deckSelect">選擇練習單元 / 驗收題庫</label>
-        <select id="deckSelect"></select>
-      </div>
-
-      <div class="row-2 form-group">
-        <div>
-          <label for="questionCountSelect">題目數量</label>
-          <select id="questionCountSelect">
-            <option value="6">6 題（快速暖身）</option>
-            <option value="10" selected>10 題（標準驗收）</option>
-            <option value="15">15 題（深度挑戰）</option>
-          </select>
+      <div class="role-grid">
+        <div id="chooseStudentBtn" class="role-card">
+          <div class="role-icon">🎓</div>
+          <div class="role-title">我是學生</div>
+          <div class="role-desc">輸入房號加入對戰<br>或查看個人錯題庫</div>
         </div>
-        <div id="stroopRuleBox">
-          <label for="stroopRuleSelect">叫色作答規則</label>
-          <select id="stroopRuleSelect">
-            <option value="meaning">看「漢字意思」點選</option>
-            <option value="ink">看「字體顏色」點選</option>
-          </select>
+        <div id="chooseTeacherBtn" class="role-card">
+          <div class="role-icon">👩‍🏫</div>
+          <div class="role-title">我是老師</div>
+          <div class="role-desc">建立本堂練習房間<br>即時觀戰與錯題管理</div>
         </div>
       </div>
 
-      <!-- Multiplayer Controls -->
-      <div id="multiplayerPanel">
-        <div class="row-2" style="margin-top: 14px;">
-          <button id="btnCreateRoom" class="btn btn-primary">🏠 建立對戰房間</button>
-          <button id="btnShowJoin" class="btn btn-outline">🔑 輸入房號加入</button>
+      <!-- Teacher Password Box -->
+      <div id="teacherGatePwdBox" class="hidden" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <label for="teacherGatePwdInput">請輸入老師專屬密碼</label>
+        <div class="row-2">
+          <input type="password" id="teacherGatePwdInput" placeholder="輸入密碼" inputmode="numeric" />
+          <button id="btnConfirmTeacherGate" class="btn btn-primary">登入老師端</button>
         </div>
-
-        <div id="joinRoomBox" class="hidden" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
-          <label for="joinCodeInput">輸入 4 位數房間號碼</label>
-          <div class="row-2">
-            <input type="text" id="joinCodeInput" placeholder="例如：4829" maxlength="4" inputmode="numeric" />
-            <button id="btnConfirmJoin" class="btn btn-success">立即加入</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Solo Controls -->
-      <div id="soloPanel" class="hidden" style="margin-top: 14px;">
-        <button id="btnStartSolo" class="btn btn-success">🚀 開始單人計時驗收</button>
       </div>
     </section>
 
-    <!-- VIEW 2: MULTIPLAYER LOBBY -->
+    <!-- VIEW 1: STUDENT HOME (ENTER ROOM CODE OR SOLO) -->
+    <section id="viewStudentHome" class="card hidden">
+      <div class="tabs">
+        <button id="tabStudentJoin" class="tab-btn active">🔑 加入老師對戰房間</button>
+        <button id="tabStudentSolo" class="tab-btn">🎯 單人自主練習</button>
+      </div>
+
+      <div class="form-group">
+        <label for="playerNameInput">你的名字（輸入固定名字，系統會自動累積你的專屬錯題庫）</label>
+        <input type="text" id="playerNameInput" placeholder="例如：David / 王麗" maxlength="16" />
+      </div>
+
+      <!-- Student Join Room Panel -->
+      <div id="studentJoinPanel">
+        <div class="form-group">
+          <label for="joinCodeInput">輸入老師給的 4 位數房間號碼</label>
+          <input type="text" id="joinCodeInput" placeholder="例如：4829" maxlength="4" inputmode="numeric" style="font-size:1.3rem; font-weight:800; letter-spacing:4px; text-align:center;" />
+        </div>
+        <button id="btnConfirmJoin" class="btn btn-success">🚀 加入房間準備對戰</button>
+      </div>
+
+      <!-- Student Solo Panel -->
+      <div id="studentSoloPanel" class="hidden">
+        <div class="form-group">
+          <label for="soloDeckSelect">選擇練習單元</label>
+          <select id="soloDeckSelect"></select>
+        </div>
+        <div class="row-2 form-group">
+          <div>
+            <label for="soloCountSelect">題目數量</label>
+            <select id="soloCountSelect">
+              <option value="6">6 題（快速暖身）</option>
+              <option value="10" selected>10 題（標準驗收）</option>
+              <option value="15">15 題（深度挑戰）</option>
+            </select>
+          </div>
+          <div id="soloStroopRuleBox">
+            <label for="soloStroopRuleSelect">叫色作答規則</label>
+            <select id="soloStroopRuleSelect">
+              <option value="meaning">看「漢字意思」點選</option>
+              <option value="ink">看「字體顏色」點選</option>
+            </select>
+          </div>
+        </div>
+        <button id="btnStartSolo" class="btn btn-primary">🎯 開始單人計時練習</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: STUDENT MULTIPLAYER LOBBY -->
     <section id="viewLobby" class="card hidden">
       <h2>⏳ 對戰等候室</h2>
       <div class="room-code-box">
-        <div style="font-size: 0.85rem; color: var(--muted); font-weight: 700;">請將此房間號碼告訴對手與老師</div>
+        <div style="font-size: 0.85rem; color: var(--muted); font-weight: 700;">房間號碼</div>
         <div id="lobbyRoomCode" class="room-code-num">----</div>
-        <div id="lobbyDeckName" style="font-size: 0.9rem; font-weight: 700; color: var(--secondary);"></div>
+        <div id="lobbyDeckName" style="font-size: 0.95rem; font-weight: 800; color: var(--secondary);"></div>
       </div>
 
       <div class="player-badge">
-        <span>👑 房主：<strong id="lobbyHostName">等待中...</strong></span>
-        <span class="badge-tag">已就緒</span>
+        <span>🔵 玩家 1：<strong id="lobbyP1Name">等待加入...</strong></span>
+        <span id="lobbyP1Status" class="badge-tag">等待中</span>
       </div>
       <div class="player-badge">
-        <span>⚔️ 對手：<strong id="lobbyGuestName">等待玩家加入...</strong></span>
-        <span id="lobbyGuestStatus" class="badge-tag" style="background:#fef3c7; color:#b45309;">連線中</span>
+        <span>🟠 玩家 2：<strong id="lobbyP2Name">等待加入...</strong></span>
+        <span id="lobbyP2Status" class="badge-tag">等待中</span>
       </div>
 
       <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
-        <button id="btnHostStartGame" class="btn btn-success hidden">🔥 雙方已就緒，開始對戰！</button>
-        <div id="guestWaitMsg" class="hidden" style="text-align:center; color: var(--primary); font-weight:700; padding: 10px;">
-          已成功連線！等待房主按下開始...
+        <div style="text-align:center; color: var(--primary); font-weight:700; padding: 10px; background:#eff6ff; border-radius:10px;">
+          已進入房間！等待老師按下「開始對戰」後將同步倒數...
         </div>
         <button id="btnLeaveLobby" class="btn btn-ghost">離開房間</button>
       </div>
@@ -645,7 +705,7 @@
           <div id="missedWordsList" style="font-size:0.9rem; color:var(--text); line-height:1.5;"></div>
         </div>
 
-        <button id="btnBackHome" class="btn btn-primary">返回大廳</button>
+        <button id="btnBackHome" class="btn btn-primary">返回學生首頁</button>
       </div>
     </section>
 
@@ -657,7 +717,7 @@
       </div>
 
       <div class="form-group">
-        <label>查詢學生姓名（或從下方選擇已記錄的學生）</label>
+        <label>查詢學生姓名（或點擊下方已記錄的學生）</label>
         <div class="row-2">
           <input type="text" id="profileSearchInput" placeholder="輸入學生名字" />
           <button id="btnLoadProfile" class="btn btn-primary">🔍 載入檔案</button>
@@ -689,101 +749,120 @@
       </div>
     </section>
 
-    <!-- VIEW 6: TEACHER CENTER (LIVE MONITOR + STUDENT ARCHIVES + DECK MANAGER) -->
+    <!-- VIEW 6: TEACHER CENTER -->
     <section id="viewAdmin" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2>👩‍🏫 老師即時觀戰與數據中心</h2>
-        <button id="btnCloseAdmin" class="btn-ghost">✕ 返回遊戲</button>
+        <h2>👩‍🏫 老師控場與數據中心</h2>
+        <button id="btnCloseAdmin" class="btn-ghost">✕ 登出老師端</button>
       </div>
 
-      <!-- Password Gate -->
-      <div id="adminLockBox">
-        <p class="help-text" style="margin-bottom:10px;">請輸入老師管理密碼（預設密碼：<strong>1234</strong>）。</p>
-        <div class="row-2">
-          <input type="password" id="adminPwdInput" placeholder="輸入管理密碼" />
-          <button id="btnUnlockAdmin" class="btn btn-primary">進入老師中心</button>
-        </div>
+      <div class="tabs four-col">
+        <button id="subTabMonitor" class="tab-btn active">📡 出題與觀戰</button>
+        <button id="subTabStudents" class="tab-btn">🎓 學生錯題庫</button>
+        <button id="subTabArchives" class="tab-btn">🗂️ 對戰存檔</button>
+        <button id="subTabDecks" class="tab-btn">📚 雲端題庫</button>
       </div>
 
-      <!-- Unlocked Teacher Center -->
-      <div id="adminContentBox" class="hidden">
-        <div class="tabs three-col">
-          <button id="subTabMonitor" class="tab-btn active">📡 即時觀戰台</button>
-          <button id="subTabStudents" class="tab-btn">🎓 學生錯題庫</button>
-          <button id="subTabDecks" class="tab-btn">📚 雲端題庫管理</button>
+      <!-- SUB-TAB 1: TEACHER CREATE ROOM & LIVE MONITOR -->
+      <div id="panelMonitor">
+        <!-- Teacher Create Room Card -->
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:14px; border-radius:14px; margin-bottom:16px;">
+          <h3 style="color:var(--primary); margin-bottom:10px;">🏠 建立本堂課對戰房間（產生房號給學生）</h3>
+          <div class="form-group">
+            <label for="teacherDeckSelect">選擇本輪驗收單元 / 題庫</label>
+            <select id="teacherDeckSelect"></select>
+          </div>
+          <div class="row-2 form-group">
+            <div>
+              <label for="teacherCountSelect">題目數量</label>
+              <select id="teacherCountSelect">
+                <option value="6">6 題（快速暖身）</option>
+                <option value="10" selected>10 題（標準驗收）</option>
+                <option value="15">15 題（深度挑戰）</option>
+              </select>
+            </div>
+            <div id="teacherStroopRuleBox">
+              <label for="teacherStroopRuleSelect">叫色作答規則</label>
+              <select id="teacherStroopRuleSelect">
+                <option value="meaning">看「漢字意思」點選</option>
+                <option value="ink">看「字體顏色」點選</option>
+              </select>
+            </div>
+          </div>
+          <button id="btnTeacherCreateRoom" class="btn btn-primary">✨ 建立房間並產生 4 位數房號</button>
         </div>
 
-        <!-- SUB-TAB 1: LIVE ROOM MONITOR -->
-        <div id="panelMonitor">
-          <p class="help-text" style="margin-bottom:10px;">
-            當兩位學生建立房間或正在對戰時，下方會自動顯示房間，點擊即可同步觀看兩人的答題進度與即時正誤紀錄！
-          </p>
-          <div id="activeRoomsList" style="margin-bottom:14px;"></div>
+        <!-- Active Rooms List -->
+        <h3>📋 目前房間列表（點擊「觀戰」可控制開始與即時監看）</h3>
+        <div id="activeRoomsList" style="margin-bottom:14px;"></div>
 
-          <div id="liveSpectatorBox" class="hidden" style="border-top:2px solid var(--border); padding-top:14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <h3>🔴 正在觀戰房號：<span id="specRoomCode" style="color:var(--primary);">----</span></h3>
+        <!-- Live Spectator Panel -->
+        <div id="liveSpectatorBox" class="hidden" style="border-top:2px solid var(--border); padding-top:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+            <h3>🔴 房間：<span id="specRoomCode" style="color:var(--primary); font-size:1.35rem; letter-spacing:2px;">----</span></h3>
+            <div style="display:flex; gap:6px; align-items:center;">
               <span id="specRoomStatus" class="badge-tag live">連線中</span>
-            </div>
-            <div id="specDeckTitle" class="help-text" style="margin-bottom:10px; font-weight:700;"></div>
-
-            <!-- Two Players Live Bars -->
-            <div class="stat-grid">
-              <div class="stat-card">
-                <div style="font-weight:800; color:var(--primary);" id="specHostName">房主</div>
-                <div style="font-size:1.2rem; font-weight:900; margin:4px 0;" id="specHostStat">0/10 題</div>
-                <div class="help-text" id="specHostSub">失誤 0 次</div>
-              </div>
-              <div class="stat-card">
-                <div style="font-weight:800; color:var(--accent);" id="specGuestName">對手</div>
-                <div style="font-size:1.2rem; font-weight:900; margin:4px 0;" id="specGuestStat">等待加入</div>
-                <div class="help-text" id="specGuestSub">失誤 0 次</div>
-              </div>
-            </div>
-
-            <label>⚡ 學生即時作答動態（最新在最上方）</label>
-            <div id="specLiveLog" class="live-log-box">
-              <div class="log-entry">等待學生開始點擊答案...</div>
+              <button id="btnTeacherStartMatch" class="btn-sm hidden" style="background:var(--success); color:#fff; padding:7px 14px; font-size:0.9rem;">🔥 開始對戰！</button>
             </div>
           </div>
-        </div>
+          <div id="specDeckTitle" class="help-text" style="margin-bottom:10px; font-weight:700;"></div>
 
-        <!-- SUB-TAB 2: ALL STUDENTS PERFORMANCE & MISTAKE BANKS -->
-        <div id="panelStudents" class="hidden">
-          <p class="help-text" style="margin-bottom:10px;">
-            點擊學生名字即可檢視該生所有歷史測驗表現與個人錯題庫：
-          </p>
-          <div id="teacherStudentCards" style="margin-bottom:12px;"></div>
-          <div id="teacherSelectedStudentDetail" class="hidden" style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border);"></div>
-        </div>
-
-        <!-- SUB-TAB 3: INFINITE CLOUD DECKS -->
-        <div id="panelDecks" class="hidden">
-          <div style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
-            <h3>➕ 新增無限擴充練習單元</h3>
-            <div class="form-group">
-              <label>單元名稱（學生下拉選單會直接看到）</label>
-              <input type="text" id="newDeckTitle" placeholder="例如：第6課 長句語序與買東西" />
+          <!-- Two Students Live Cards -->
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div style="font-weight:800; color:var(--primary);" id="specP1Name">🔵 學生 1：等待加入</div>
+              <div style="font-size:1.2rem; font-weight:900; margin:4px 0;" id="specP1Stat">--</div>
+              <div class="help-text" id="specP1Sub">失誤 0 次</div>
             </div>
-            <div class="form-group">
-              <label>批次輸入題目（每行一題：題目 | 正確答案 | 干擾1 | 干擾2 | 干擾3）</label>
-              <textarea id="newDeckBulkInput" rows="5" placeholder="出去 | go out | come in | eat | sleep&#10;我們下次（ ）一起來吧！ | 再 | 還 | 都 | 很&#10;我的漢語（ ）不好。 | 還 | 再 | 次 | 位"></textarea>
-              <p class="help-text">💡 可直接從 Excel 複製 5 欄貼上，系統會自動辨識 Tab 或 | 符號。</p>
-            </div>
-            <button id="btnSaveNewDeck" class="btn btn-success">☁️ 儲存並同步至所有學生手機</button>
-          </div>
-
-          <h3>☁️ 已建立的雲端自訂題庫</h3>
-          <div id="customDeckList"></div>
-
-          <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
-            <label>修改老師管理密碼</label>
-            <div class="row-2">
-              <input type="text" id="newAdminPwdInput" placeholder="輸入新密碼" />
-              <button id="btnUpdatePwd" class="btn btn-ghost">更新密碼</button>
+            <div class="stat-card">
+              <div style="font-weight:800; color:var(--accent);" id="specP2Name">🟠 學生 2：等待加入</div>
+              <div style="font-size:1.2rem; font-weight:900; margin:4px 0;" id="specP2Stat">--</div>
+              <div class="help-text" id="specP2Sub">失誤 0 次</div>
             </div>
           </div>
+
+          <label>⚡ 學生即時作答動態（最新在最上方）</label>
+          <div id="specLiveLog" class="live-log-box">
+            <div class="log-entry">等待學生加入房間並開始作答...</div>
+          </div>
         </div>
+      </div>
+
+      <!-- SUB-TAB 2: ALL STUDENTS PERFORMANCE & MISTAKE BANKS -->
+      <div id="panelStudents" class="hidden">
+        <p class="help-text" style="margin-bottom:10px;">
+          點擊學生名字即可檢視該生所有歷史測驗表現與個人錯題庫：
+        </p>
+        <div id="teacherStudentCards" style="margin-bottom:12px;"></div>
+        <div id="teacherSelectedStudentDetail" class="hidden" style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border);"></div>
+      </div>
+
+      <!-- SUB-TAB 3: ARCHIVED MATCH RECORDS -->
+      <div id="panelArchives" class="hidden">
+        <p class="help-text" style="margin-bottom:10px;">
+          這裡保存了老師在觀戰列表中點擊「📥 紀錄該次答題狀況」的完整對戰歷史紀錄：
+        </p>
+        <div id="archivedMatchesList"></div>
+      </div>
+
+      <!-- SUB-TAB 4: INFINITE CLOUD DECKS -->
+      <div id="panelDecks" class="hidden">
+        <div style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
+          <h3>➕ 新增無限擴充練習單元</h3>
+          <div class="form-group">
+            <label>單元名稱</label>
+            <input type="text" id="newDeckTitle" placeholder="例如：第6課 長句語序與買東西" />
+          </div>
+          <div class="form-group">
+            <label>批次輸入題目（每行一題：題目 | 正確答案 | 干擾1 | 干擾2 | 干擾3）</label>
+            <textarea id="newDeckBulkInput" rows="5" placeholder="出去 | go out | come in | eat | sleep&#10;我們下次（ ）一起來吧！ | 再 | 還 | 都 | 很&#10;我的漢語（ ）不好。 | 還 | 再 | 次 | 位"></textarea>
+            <p class="help-text">💡 可直接從 Excel 複製 5 欄貼上，系統會自動辨識 Tab 或 | 符號。</p>
+          </div>
+          <button id="btnSaveNewDeck" class="btn btn-success">☁️ 儲存並同步至雲端題庫</button>
+        </div>
+
+        <h3>☁️ 已建立的雲端自訂題庫</h3>
+        <div id="customDeckList"></div>
       </div>
     </section>
   </div>
@@ -817,6 +896,9 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
+    // Fixed Teacher Password
+    const TEACHER_PASSWORD = "1107";
 
     // 10 Specified Colors
     const COLORS_10 = [
@@ -893,19 +975,18 @@
     // State
     let allDecks = [...BUILTIN_DECKS];
     let customDecks = [];
-    let adminPassword = "1234";
-    let isMultiplayer = true;
     let currentRoomId = null;
-    let myRole = null; // 'host' | 'guest' | 'solo'
+    let mySeat = null; // 'p1' | 'p2' | 'solo'
     let roomUnsubscribe = null;
     let roomsListUnsubscribe = null;
     let spectatorUnsubscribe = null;
+    let currentSpectatingCode = null;
 
     let questions = [];
     let currentDeckTitle = "";
     let currentIdx = 0;
     let errorCount = 0;
-    let sessionMistakes = []; // { q, a, d, wrongPicked }
+    let sessionMistakes = [];
     let startTime = 0;
     let timerInterval = null;
     let isAdvancing = false;
@@ -913,7 +994,6 @@
 
     const $ = (id) => document.getElementById(id);
 
-    // Remember player name in localStorage for convenience
     const savedName = localStorage.getItem("mandarin_student_name");
     if (savedName) {
       $("playerNameInput").value = savedName;
@@ -946,20 +1026,55 @@
     }
 
     function switchView(viewId) {
-      ["viewHome", "viewLobby", "viewGame", "viewResult", "viewProfile", "viewAdmin"].forEach((v) => {
+      ["viewRoleGate", "viewStudentHome", "viewLobby", "viewGame", "viewResult", "viewProfile", "viewAdmin"].forEach((v) => {
         $(v).classList.add("hidden");
       });
       $(viewId).classList.remove("hidden");
     }
 
-    // Initialize Cloud Data
+    // ================= ROLE GATE NAVIGATION =================
+    $("chooseStudentBtn").addEventListener("click", () => {
+      switchView("viewStudentHome");
+    });
+
+    $("chooseTeacherBtn").addEventListener("click", () => {
+      $("teacherGatePwdBox").classList.remove("hidden");
+      $("teacherGatePwdInput").focus();
+    });
+
+    $("btnConfirmTeacherGate").addEventListener("click", () => {
+      const pwd = $("teacherGatePwdInput").value.trim();
+      if (pwd === TEACHER_PASSWORD) {
+        $("teacherGatePwdInput").value = "";
+        $("teacherGatePwdBox").classList.add("hidden");
+        switchView("viewAdmin");
+        startMonitoringActiveRooms();
+        renderAdminDeckList();
+      } else {
+        alert("密碼錯誤！");
+      }
+    });
+
+    $("teacherGatePwdInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("btnConfirmTeacherGate").click();
+    });
+
+    $("btnSwitchRoleHeader").addEventListener("click", () => {
+      if (roomUnsubscribe) roomUnsubscribe();
+      if (roomsListUnsubscribe) roomsListUnsubscribe();
+      if (spectatorUnsubscribe) spectatorUnsubscribe();
+      currentRoomId = null;
+      $("viewGame").classList.remove("active-game");
+      switchView("viewRoleGate");
+    });
+
+    $("brandHomeBtn").addEventListener("click", () => {
+      $("btnSwitchRoleHeader").click();
+    });
+
+    // ================= CLOUD DATA INIT =================
     async function initCloudData() {
       try {
-        const settingsSnap = await getDoc(doc(db, "settings", "admin"));
-        if (settingsSnap.exists() && settingsSnap.data().password) {
-          adminPassword = settingsSnap.data().password;
-        }
-
         const decksSnap = await getDocs(collection(db, "decks"));
         customDecks = [];
         decksSnap.forEach((docSnap) => {
@@ -967,62 +1082,60 @@
         });
 
         $("dbStatusDot").classList.add("online");
-        renderDeckDropdown();
+        renderDeckDropdowns();
         renderAdminDeckList();
       } catch (err) {
         console.warn("Firestore 讀取提示:", err);
-        renderDeckDropdown();
+        renderDeckDropdowns();
       }
     }
 
-    function renderDeckDropdown() {
+    function renderDeckDropdowns() {
       allDecks = [...customDecks, ...BUILTIN_DECKS];
-      const select = $("deckSelect");
-      const prevVal = select.value;
-      select.innerHTML = "";
-      allDecks.forEach((d) => {
-        const opt = document.createElement("option");
-        opt.value = d.id;
-        opt.textContent = d.title;
-        select.appendChild(opt);
+      ["teacherDeckSelect", "soloDeckSelect"].forEach((selId) => {
+        const select = $(selId);
+        if (!select) return;
+        const prevVal = select.value;
+        select.innerHTML = "";
+        allDecks.forEach((d) => {
+          const opt = document.createElement("option");
+          opt.value = d.id;
+          opt.textContent = d.title;
+          select.appendChild(opt);
+        });
+        if (prevVal && allDecks.some((d) => d.id === prevVal)) {
+          select.value = prevVal;
+        }
       });
-      if (prevVal && allDecks.some((d) => d.id === prevVal)) {
-        select.value = prevVal;
-      }
-      updateStroopRuleVisibility();
+      updateStroopRuleVisibility("teacherDeckSelect", "teacherStroopRuleBox");
+      updateStroopRuleVisibility("soloDeckSelect", "soloStroopRuleBox");
     }
 
-    function updateStroopRuleVisibility() {
-      const selected = allDecks.find((d) => d.id === $("deckSelect").value);
+    function updateStroopRuleVisibility(selectId, boxId) {
+      const selected = allDecks.find((d) => d.id === $(selectId).value);
       if (selected && selected.type === "stroop") {
-        $("stroopRuleBox").classList.remove("hidden");
+        $(boxId).classList.remove("hidden");
       } else {
-        $("stroopRuleBox").classList.add("hidden");
+        $(boxId).classList.add("hidden");
       }
     }
 
-    $("deckSelect").addEventListener("change", updateStroopRuleVisibility);
+    $("teacherDeckSelect").addEventListener("change", () => updateStroopRuleVisibility("teacherDeckSelect", "teacherStroopRuleBox"));
+    $("soloDeckSelect").addEventListener("change", () => updateStroopRuleVisibility("soloDeckSelect", "soloStroopRuleBox"));
 
-    // Home Mode Tabs
-    $("tabMultiplayer").addEventListener("click", () => {
-      isMultiplayer = true;
-      $("tabMultiplayer").classList.add("active");
-      $("tabSolo").classList.remove("active");
-      $("multiplayerPanel").classList.remove("hidden");
-      $("soloPanel").classList.add("hidden");
+    // Student Home Tabs
+    $("tabStudentJoin").addEventListener("click", () => {
+      $("tabStudentJoin").classList.add("active");
+      $("tabStudentSolo").classList.remove("active");
+      $("studentJoinPanel").classList.remove("hidden");
+      $("studentSoloPanel").classList.add("hidden");
     });
 
-    $("tabSolo").addEventListener("click", () => {
-      isMultiplayer = false;
-      $("tabSolo").classList.add("active");
-      $("tabMultiplayer").classList.remove("active");
-      $("soloPanel").classList.remove("hidden");
-      $("multiplayerPanel").classList.add("hidden");
-    });
-
-    $("btnShowJoin").addEventListener("click", () => {
-      $("joinRoomBox").classList.toggle("hidden");
-      $("joinCodeInput").focus();
+    $("tabStudentSolo").addEventListener("click", () => {
+      $("tabStudentSolo").classList.add("active");
+      $("tabStudentJoin").classList.remove("active");
+      $("studentSoloPanel").classList.remove("hidden");
+      $("studentJoinPanel").classList.add("hidden");
     });
 
     // Build Question List
@@ -1095,54 +1208,26 @@
       }
     }
 
-    function getStudentName(fallback = "學生") {
+    function getStudentName() {
       const val = $("playerNameInput").value.trim();
       if (val) {
         localStorage.setItem("mandarin_student_name", val);
         return val;
       }
-      return fallback;
+      return "";
     }
 
-    // Create Multiplayer Room
-    $("btnCreateRoom").addEventListener("click", async () => {
-      const name = getStudentName("玩家 1");
-      const deckId = $("deckSelect").value;
-      const count = parseInt($("questionCountSelect").value, 10);
-      const stroopRule = $("stroopRuleSelect").value;
-      const roomCode = String(Math.floor(1000 + Math.random() * 9000));
-
-      const qList = buildQuestionList(deckId, count, stroopRule);
-      const deckObj = allDecks.find((d) => d.id === deckId);
-      const title = deckObj ? deckObj.title : "華語測驗";
-
-      try {
-        await setDoc(doc(db, "rooms", roomCode), {
-          status: "waiting",
-          deckTitle: title,
-          total: count,
-          questions: qList,
-          host: { name, progress: 0, errors: 0, finished: false, time: 0 },
-          guest: null,
-          logs: [],
-          createdAt: serverTimestamp()
-        });
-
-        currentRoomId = roomCode;
-        myRole = "host";
-        listenToRoom(roomCode);
-        switchView("viewLobby");
-      } catch (e) {
-        alert("建立房間失敗，請檢查網路連線：" + e.message);
-      }
-    });
-
-    // Join Multiplayer Room
+    // ================= STUDENT JOIN ROOM (FIXED P1 / P2 SEATS) =================
     $("btnConfirmJoin").addEventListener("click", async () => {
-      const name = getStudentName("玩家 2");
+      const name = getStudentName();
+      if (!name) {
+        alert("請先輸入你的名字，系統才能記錄你的成績與錯題庫！");
+        $("playerNameInput").focus();
+        return;
+      }
       const code = $("joinCodeInput").value.trim();
       if (code.length !== 4) {
-        alert("請輸入 4 位數房間號碼！");
+        alert("請輸入老師給的 4 位數房間號碼！");
         return;
       }
 
@@ -1155,57 +1240,93 @@
         }
         const data = snap.data();
         if (data.status !== "waiting") {
-          alert("此房間已經開始對戰囉！");
+          alert("此房間已經開始對戰或已結束囉！");
+          return;
+        }
+
+        const players = data.players || {};
+        let assignedSeat = null;
+
+        // Rejoin same seat if same name, otherwise fill p1 then p2
+        if (players.p1 && players.p1.name === name) {
+          assignedSeat = "p1";
+        } else if (players.p2 && players.p2.name === name) {
+          assignedSeat = "p2";
+        } else if (!players.p1) {
+          assignedSeat = "p1";
+        } else if (!players.p2) {
+          assignedSeat = "p2";
+        } else {
+          alert("此房間兩位學生席位都已經額滿囉！");
           return;
         }
 
         await updateDoc(roomRef, {
-          guest: { name, progress: 0, errors: 0, finished: false, time: 0 }
+          [`players.${assignedSeat}`]: {
+            name,
+            progress: 0,
+            errors: 0,
+            finished: false,
+            time: 0,
+            accuracy: 100
+          }
         });
 
         currentRoomId = code;
-        myRole = "guest";
-        listenToRoom(code);
+        mySeat = assignedSeat;
+        listenToRoomAsStudent(code);
         switchView("viewLobby");
       } catch (e) {
         alert("加入房間失敗：" + e.message);
       }
     });
 
-    function listenToRoom(code) {
+    function listenToRoomAsStudent(code) {
       if (roomUnsubscribe) roomUnsubscribe();
       roomUnsubscribe = onSnapshot(doc(db, "rooms", code), (snap) => {
-        if (!snap.exists()) return;
+        if (!snap.exists()) {
+          alert("此房間已被老師關閉。");
+          switchView("viewStudentHome");
+          return;
+        }
         const room = snap.data();
+        const players = room.players || {};
+        const p1 = players.p1;
+        const p2 = players.p2;
 
         $("lobbyRoomCode").textContent = code;
         $("lobbyDeckName").textContent = room.deckTitle;
-        $("lobbyHostName").textContent = room.host ? room.host.name : "房主";
 
-        if (room.guest) {
-          $("lobbyGuestName").textContent = room.guest.name;
-          $("lobbyGuestStatus").textContent = "已加入！";
-          $("lobbyGuestStatus").style.background = "#dcfce7";
-          $("lobbyGuestStatus").style.color = "#16a34a";
-          if (myRole === "host") {
-            $("btnHostStartGame").classList.remove("hidden");
-          }
+        if (p1) {
+          $("lobbyP1Name").textContent = p1.name;
+          $("lobbyP1Status").textContent = "已就緒";
+          $("lobbyP1Status").style.background = "#dcfce7";
+          $("lobbyP1Status").style.color = "#16a34a";
         } else {
-          $("lobbyGuestName").textContent = "等待玩家加入...";
-          $("btnHostStartGame").classList.add("hidden");
+          $("lobbyP1Name").textContent = "等待加入...";
+          $("lobbyP1Status").textContent = "等待中";
         }
 
-        if (myRole === "guest") {
-          $("guestWaitMsg").classList.remove("hidden");
+        if (p2) {
+          $("lobbyP2Name").textContent = p2.name;
+          $("lobbyP2Status").textContent = "已就緒";
+          $("lobbyP2Status").style.background = "#dcfce7";
+          $("lobbyP2Status").style.color = "#16a34a";
+        } else {
+          $("lobbyP2Name").textContent = "等待加入...";
+          $("lobbyP2Status").textContent = "等待中";
         }
 
+        // Start game when teacher clicks start
         if (room.status === "playing" && !$("viewGame").classList.contains("active-game")) {
           $("viewGame").classList.add("active-game");
           startGameSession(room.questions, room.deckTitle, room);
         }
 
+        // Sync opponent HUD and Result Comparison
         if (room.status === "playing" || room.status === "finished") {
-          const opp = myRole === "host" ? room.guest : room.host;
+          const oppSeat = mySeat === "p1" ? "p2" : "p1";
+          const opp = players[oppSeat];
           if (opp) {
             $("opponentHudRow").classList.remove("hidden");
             $("oppHudName").textContent = opp.name;
@@ -1221,26 +1342,28 @@
       });
     }
 
-    $("btnHostStartGame").addEventListener("click", async () => {
-      if (!currentRoomId) return;
-      await updateDoc(doc(db, "rooms", currentRoomId), { status: "playing" });
-    });
-
     $("btnLeaveLobby").addEventListener("click", () => {
       if (roomUnsubscribe) roomUnsubscribe();
       currentRoomId = null;
-      switchView("viewHome");
+      mySeat = null;
+      switchView("viewStudentHome");
     });
 
     // Solo Game
     $("btnStartSolo").addEventListener("click", () => {
-      const deckId = $("deckSelect").value;
-      const count = parseInt($("questionCountSelect").value, 10);
-      const stroopRule = $("stroopRuleSelect").value;
+      const name = getStudentName();
+      if (!name) {
+        alert("請先輸入你的名字，系統才能記錄你的成績與錯題庫！");
+        $("playerNameInput").focus();
+        return;
+      }
+      const deckId = $("soloDeckSelect").value;
+      const count = parseInt($("soloCountSelect").value, 10);
+      const stroopRule = $("soloStroopRuleSelect").value;
       const deckObj = allDecks.find((d) => d.id === deckId);
       const qList = buildQuestionList(deckId, count, stroopRule);
 
-      myRole = "solo";
+      mySeat = "solo";
       currentRoomId = null;
       $("opponentHudRow").classList.add("hidden");
       $("viewGame").classList.add("active-game");
@@ -1256,13 +1379,14 @@
       isAdvancing = false;
       gameFinished = false;
 
-      const myName = getStudentName(myRole === "guest" ? "玩家 2" : "我方");
+      const myName = getStudentName() || "我方";
       $("myHudName").textContent = myName;
       $("gameDeckBadge").textContent = deckTitle;
       updateMyHud();
 
-      if (roomData) {
-        const opp = myRole === "host" ? roomData.guest : roomData.host;
+      if (roomData && roomData.players) {
+        const oppSeat = mySeat === "p1" ? "p2" : "p1";
+        const opp = roomData.players[oppSeat];
         if (opp) {
           $("opponentHudRow").classList.remove("hidden");
           $("oppHudName").textContent = opp.name;
@@ -1349,7 +1473,7 @@
     async function handleOptionClick(btn, chosenLabel) {
       if (isAdvancing || gameFinished) return;
       const q = questions[currentIdx];
-      const myName = getStudentName("學生");
+      const myName = getStudentName() || "學生";
       const secNow = ((performance.now() - startTime) / 1000).toFixed(1);
 
       if (chosenLabel === q.answer) {
@@ -1359,10 +1483,10 @@
         currentIdx++;
         updateMyHud();
 
-        if (currentRoomId && (myRole === "host" || myRole === "guest")) {
+        if (currentRoomId && (mySeat === "p1" || mySeat === "p2")) {
           updateDoc(doc(db, "rooms", currentRoomId), {
-            [`${myRole}.progress`]: currentIdx,
-            [`${myRole}.errors`]: errorCount,
+            [`players.${mySeat}.progress`]: currentIdx,
+            [`players.${mySeat}.errors`]: errorCount,
             logs: arrayUnion({
               type: "ok",
               text: `[${secNow}s] ✅ ${myName} 答對第 ${currentIdx} 題「${q.displayText}」`
@@ -1402,9 +1526,9 @@
 
         setTimeout(() => btn.classList.remove("wrong-flash"), 400);
 
-        if (currentRoomId && (myRole === "host" || myRole === "guest")) {
+        if (currentRoomId && (mySeat === "p1" || mySeat === "p2")) {
           updateDoc(doc(db, "rooms", currentRoomId), {
-            [`${myRole}.errors`]: errorCount,
+            [`players.${mySeat}.errors`]: errorCount,
             logs: arrayUnion({
               type: "err",
               text: `[${secNow}s] ❌ ${myName} 在「${q.displayText}」誤選了「${chosenLabel}」（正解：${q.answer}）`
@@ -1414,7 +1538,7 @@
       }
     }
 
-    // Save Student Performance & Mistake Bank to Firestore
+    // Save Student Performance & Mistake Bank to Firestore (Both p1 and p2 independently save)
     async function saveStudentArchive(studentName, recordObj, mistakesArr) {
       if (!studentName) return;
       const safeKey = studentName.trim();
@@ -1431,7 +1555,6 @@
           existingHistory = data.history || [];
         }
 
-        // Accumulate mistakes by question text
         mistakesArr.forEach((m) => {
           const qKey = m.q;
           if (!existingMistakes[qKey]) {
@@ -1449,7 +1572,7 @@
         });
 
         existingHistory.unshift(recordObj);
-        if (existingHistory.length > 40) existingHistory = existingHistory.slice(0, 40);
+        if (existingHistory.length > 50) existingHistory = existingHistory.slice(0, 50);
 
         await setDoc(studentRef, {
           name: safeKey,
@@ -1471,7 +1594,7 @@
 
       playTone(880, "triangle", 0.25);
 
-      const myName = getStudentName("學生");
+      const myName = getStudentName() || "學生";
       const totalClicks = questions.length + errorCount;
       const accuracy = Math.round((questions.length / totalClicks) * 100);
 
@@ -1480,7 +1603,6 @@
       $("resMyAcc").textContent = `${accuracy}%`;
       $("resMyErr").textContent = errorCount;
 
-      // Display unique missed items
       const uniqueMissedMap = new Map();
       sessionMistakes.forEach((m) => uniqueMissedMap.set(m.q, `${m.q} → ${m.a}`));
       if (uniqueMissedMap.size > 0) {
@@ -1490,14 +1612,14 @@
         $("missedWordsBox").classList.add("hidden");
       }
 
-      // Save to Student Cloud Profile
+      // Save each student's own archive independently
       const dateStr = new Date().toLocaleDateString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
       await saveStudentArchive(
         myName,
         {
           date: dateStr,
           deckTitle: currentDeckTitle,
-          mode: myRole === "solo" ? "單人驗收" : "雙人對戰",
+          mode: mySeat === "solo" ? "單人練習" : "雙人對戰",
           time: finalSeconds,
           accuracy,
           errors: errorCount,
@@ -1506,28 +1628,33 @@
         sessionMistakes
       );
 
-      if (myRole === "solo") {
+      if (mySeat === "solo") {
         $("oppResultCard").classList.add("hidden");
         $("resultTrophy").textContent = accuracy === 100 ? "🏆" : "🎉";
-        $("resultHeadline").textContent = "單人驗收完成！";
+        $("resultHeadline").textContent = "單人練習完成！";
         $("resultSubtext").textContent = accuracy === 100 ? "太厲害了！零失誤全對通關！" : "成績與錯題已自動同步至你的個人檔案庫！";
-      } else if (currentRoomId) {
+      } else if (currentRoomId && (mySeat === "p1" || mySeat === "p2")) {
         $("oppResultCard").classList.remove("hidden");
         const roomRef = doc(db, "rooms", currentRoomId);
         await updateDoc(roomRef, {
-          [`${myRole}.progress`]: questions.length,
-          [`${myRole}.errors`]: errorCount,
-          [`${myRole}.finished`]: true,
-          [`${myRole}.time`]: finalSeconds,
+          [`players.${mySeat}.progress`]: questions.length,
+          [`players.${mySeat}.errors`]: errorCount,
+          [`players.${mySeat}.finished`]: true,
+          [`players.${mySeat}.time`]: finalSeconds,
+          [`players.${mySeat}.accuracy`]: accuracy,
           logs: arrayUnion({
             type: "ok",
             text: `🏁 ${myName} 已完成全部題目！總耗時 ${finalSeconds.toFixed(1)} 秒（正確率 ${accuracy}%）`
           })
         });
+
         const snap = await getDoc(roomRef);
         if (snap.exists()) {
           const rData = snap.data();
-          if (rData.host?.finished && rData.guest?.finished) {
+          const p1Done = rData.players?.p1?.finished;
+          const p2Done = rData.players?.p2?.finished;
+          // Mark room finished when all joined players finish
+          if ((p1Done && p2Done) || (p1Done && !rData.players?.p2) || (p2Done && !rData.players?.p1)) {
             await updateDoc(roomRef, { status: "finished" });
           }
           updateResultComparison(rData);
@@ -1538,10 +1665,21 @@
     }
 
     function updateResultComparison(room) {
-      const me = room[myRole];
-      const opp = myRole === "host" ? room.guest : room.host;
-      if (!opp) return;
+      const players = room.players || {};
+      const me = players[mySeat];
+      const oppSeat = mySeat === "p1" ? "p2" : "p1";
+      const opp = players[oppSeat];
+      if (!me) return;
 
+      if (!opp) {
+        $("oppResultCard").classList.add("hidden");
+        $("resultTrophy").textContent = "🎉";
+        $("resultHeadline").textContent = "驗收完成！";
+        $("resultSubtext").textContent = "成績與錯題已成功記錄！";
+        return;
+      }
+
+      $("oppResultCard").classList.remove("hidden");
       $("resOppName").textContent = opp.name;
       if (!opp.finished) {
         $("resultTrophy").textContent = "⏳";
@@ -1569,8 +1707,9 @@
     $("btnBackHome").addEventListener("click", () => {
       if (roomUnsubscribe) roomUnsubscribe();
       currentRoomId = null;
+      mySeat = null;
       $("viewGame").classList.remove("active-game");
-      switchView("viewHome");
+      switchView("viewStudentHome");
     });
 
     // ================= STUDENT PERSONAL PROFILE & MISTAKE BANK =================
@@ -1587,7 +1726,7 @@
     });
 
     $("btnCloseProfile").addEventListener("click", () => {
-      switchView("viewHome");
+      switchView("viewStudentHome");
     });
 
     async function loadKnownStudentChips() {
@@ -1650,7 +1789,6 @@
           $("profAvgAcc").textContent = "--%";
         }
 
-        // Render Mistake List
         const mList = $("profMistakeList");
         mList.innerHTML = "";
         if (mistakesArr.length === 0) {
@@ -1672,7 +1810,6 @@
           });
         }
 
-        // Render History List
         const hList = $("profHistoryList");
         hList.innerHTML = "";
         history.forEach((h) => {
@@ -1692,7 +1829,6 @@
       }
     }
 
-    // Launch Personal Mistake Drill
     $("btnPracticeMistakes").addEventListener("click", () => {
       if (!currentLoadedProfile || !currentLoadedProfile.mistakes) return;
       const items = Object.values(currentLoadedProfile.mistakes).sort((a, b) => b.count - a.count);
@@ -1712,7 +1848,7 @@
 
       $("playerNameInput").value = currentLoadedProfile.name;
       localStorage.setItem("mandarin_student_name", currentLoadedProfile.name);
-      myRole = "solo";
+      mySeat = "solo";
       currentRoomId = null;
       $("opponentHudRow").classList.add("hidden");
       $("viewGame").classList.add("active-game");
@@ -1720,32 +1856,15 @@
     });
 
     // ================= TEACHER CENTER =================
-    $("btnOpenAdmin").addEventListener("click", () => {
-      switchView("viewAdmin");
-    });
-
     $("btnCloseAdmin").addEventListener("click", () => {
       if (roomsListUnsubscribe) roomsListUnsubscribe();
       if (spectatorUnsubscribe) spectatorUnsubscribe();
-      switchView("viewHome");
+      switchView("viewRoleGate");
     });
 
-    $("btnUnlockAdmin").addEventListener("click", () => {
-      const entered = $("adminPwdInput").value.trim();
-      if (entered === adminPassword) {
-        $("adminLockBox").classList.add("hidden");
-        $("adminContentBox").classList.remove("hidden");
-        startMonitoringActiveRooms();
-        renderAdminDeckList();
-      } else {
-        alert("密碼錯誤！（預設密碼為 1234）");
-      }
-    });
-
-    // Teacher Sub-tabs
     function switchTeacherTab(tabName) {
-      ["subTabMonitor", "subTabStudents", "subTabDecks"].forEach((t) => $(t).classList.remove("active"));
-      ["panelMonitor", "panelStudents", "panelDecks"].forEach((p) => $(p).classList.add("hidden"));
+      ["subTabMonitor", "subTabStudents", "subTabArchives", "subTabDecks"].forEach((t) => $(t).classList.remove("active"));
+      ["panelMonitor", "panelStudents", "panelArchives", "panelDecks"].forEach((p) => $(p).classList.add("hidden"));
 
       if (tabName === "monitor") {
         $("subTabMonitor").classList.add("active");
@@ -1755,6 +1874,10 @@
         $("subTabStudents").classList.add("active");
         $("panelStudents").classList.remove("hidden");
         loadTeacherStudentOverview();
+      } else if (tabName === "archives") {
+        $("subTabArchives").classList.add("active");
+        $("panelArchives").classList.remove("hidden");
+        loadArchivedMatches();
       } else {
         $("subTabDecks").classList.add("active");
         $("panelDecks").classList.remove("hidden");
@@ -1764,9 +1887,38 @@
 
     $("subTabMonitor").addEventListener("click", () => switchTeacherTab("monitor"));
     $("subTabStudents").addEventListener("click", () => switchTeacherTab("students"));
+    $("subTabArchives").addEventListener("click", () => switchTeacherTab("archives"));
     $("subTabDecks").addEventListener("click", () => switchTeacherTab("decks"));
 
-    // Live Room Monitor for Teacher
+    // Teacher Creates Room for Students
+    $("btnTeacherCreateRoom").addEventListener("click", async () => {
+      const deckId = $("teacherDeckSelect").value;
+      const count = parseInt($("teacherCountSelect").value, 10);
+      const stroopRule = $("teacherStroopRuleSelect").value;
+      const roomCode = String(Math.floor(1000 + Math.random() * 9000));
+
+      const qList = buildQuestionList(deckId, count, stroopRule);
+      const deckObj = allDecks.find((d) => d.id === deckId);
+      const title = deckObj ? deckObj.title : "華語測驗";
+
+      try {
+        await setDoc(doc(db, "rooms", roomCode), {
+          status: "waiting",
+          deckTitle: title,
+          total: count,
+          questions: qList,
+          players: {},
+          logs: [],
+          createdAt: serverTimestamp()
+        });
+
+        spectateRoom(roomCode);
+      } catch (e) {
+        alert("建立房間失敗：" + e.message);
+      }
+    });
+
+    // Live Room Monitor + Clean Buttons for Finished Rooms
     function startMonitoringActiveRooms() {
       if (roomsListUnsubscribe) roomsListUnsubscribe();
       roomsListUnsubscribe = onSnapshot(collection(db, "rooms"), (snap) => {
@@ -1775,65 +1927,162 @@
         const rooms = [];
         snap.forEach((d) => rooms.push({ code: d.id, ...d.data() }));
 
-        // Sort newest first by createdAt
         rooms.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        const recentRooms = rooms.slice(0, 8);
 
-        if (recentRooms.length === 0) {
-          listEl.innerHTML = `<p class="help-text">目前尚無對戰房間，當學生建立房間後會立即出現在這裡。</p>`;
+        if (rooms.length === 0) {
+          listEl.innerHTML = `<p class="help-text">目前尚無房間，請在上方選擇單元並建立房間。</p>`;
           return;
         }
 
-        recentRooms.forEach((r) => {
-          const statusLabel = r.status === "playing" ? "🔥 對戰進行中" : r.status === "waiting" ? "⏳ 等候對手加入" : "✅ 已結束";
-          const badgeClass = r.status === "playing" ? "badge-tag live" : "badge-tag";
+        rooms.forEach((r) => {
+          const p1Name = r.players?.p1?.name || "等待中";
+          const p2Name = r.players?.p2?.name || "等待中";
+          const isFinished = r.status === "finished";
+          const statusLabel = r.status === "playing" ? "🔥 對戰中" : r.status === "waiting" ? "⏳ 等候加入" : "✅ 已結束";
+          const badgeClass = r.status === "playing" ? "badge-tag live" : isFinished ? "badge-tag done" : "badge-tag";
+
           const row = document.createElement("div");
           row.className = "list-item";
-          row.innerHTML = `
-            <div>
-              <strong>房號 ${r.code}</strong>（${r.host?.name || "?"} vs ${r.guest?.name || "等待中"}）
-              <div class="help-text">${r.deckTitle}</div>
-            </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <span class="${badgeClass}">${statusLabel}</span>
-              <button class="btn-ghost" style="background:var(--primary); color:#fff; border:none;">👁️ 觀戰</button>
-            </div>
+
+          const leftDiv = document.createElement("div");
+          leftDiv.innerHTML = `
+            <strong>房號 ${r.code}</strong>（${p1Name} vs ${p2Name}）
+            <div class="help-text">${r.deckTitle}</div>
           `;
-          row.querySelector("button").addEventListener("click", () => spectateRoom(r.code));
+
+          const rightDiv = document.createElement("div");
+          rightDiv.style.display = "flex";
+          rightDiv.style.gap = "6px";
+          rightDiv.style.alignItems = "center";
+          rightDiv.style.flexWrap = "wrap";
+
+          const statusSpan = document.createElement("span");
+          statusSpan.className = badgeClass;
+          statusSpan.textContent = statusLabel;
+          rightDiv.appendChild(statusSpan);
+
+          // Spectate button
+          const watchBtn = document.createElement("button");
+          watchBtn.className = "btn-sm";
+          watchBtn.style.background = "var(--primary)";
+          watchBtn.style.color = "#fff";
+          watchBtn.textContent = "👁️ 觀戰";
+          watchBtn.addEventListener("click", () => spectateRoom(r.code));
+          rightDiv.appendChild(watchBtn);
+
+          // If game is finished, show TWO requested buttons: Record & Delete
+          if (isFinished) {
+            const saveRecBtn = document.createElement("button");
+            saveRecBtn.className = "btn-sm";
+            saveRecBtn.style.background = "var(--success)";
+            saveRecBtn.style.color = "#fff";
+            saveRecBtn.textContent = "📥 紀錄該次答題狀況";
+            saveRecBtn.addEventListener("click", async () => {
+              await archiveMatchRecord(r);
+            });
+            rightDiv.appendChild(saveRecBtn);
+
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn-sm";
+            delBtn.style.background = "#fee2e2";
+            delBtn.style.color = "var(--danger)";
+            delBtn.textContent = "🗑️ 刪除紀錄";
+            delBtn.addEventListener("click", async () => {
+              if (!confirm(`確定要從列表刪除房號 ${r.code} 的紀錄以保持版面清潔嗎？（學生個人錯題庫仍會保留）`)) return;
+              await deleteDoc(doc(db, "rooms", r.code));
+              if (currentSpectatingCode === r.code) {
+                $("liveSpectatorBox").classList.add("hidden");
+                currentSpectatingCode = null;
+              }
+            });
+            rightDiv.appendChild(delBtn);
+          }
+
+          row.appendChild(leftDiv);
+          row.appendChild(rightDiv);
           listEl.appendChild(row);
         });
       });
     }
 
+    async function archiveMatchRecord(room) {
+      const archiveId = `match_${room.code}_${Date.now()}`;
+      const dateStr = new Date().toLocaleDateString("zh-TW", {
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      try {
+        await setDoc(doc(db, "archived_matches", archiveId), {
+          roomCode: room.code,
+          date: dateStr,
+          deckTitle: room.deckTitle,
+          total: room.total,
+          p1: room.players?.p1 || null,
+          p2: room.players?.p2 || null,
+          logs: room.logs || [],
+          archivedAt: serverTimestamp()
+        });
+        alert(`已成功將房號 ${room.code} 的該次答題狀況備份至「🗂️ 對戰存檔」！`);
+      } catch (e) {
+        alert("備份紀錄失敗：" + e.message);
+      }
+    }
+
     function spectateRoom(code) {
       if (spectatorUnsubscribe) spectatorUnsubscribe();
+      currentSpectatingCode = code;
       $("liveSpectatorBox").classList.remove("hidden");
       $("specRoomCode").textContent = code;
 
       spectatorUnsubscribe = onSnapshot(doc(db, "rooms", code), (snap) => {
         if (!snap.exists()) return;
         const r = snap.data();
-        $("specDeckTitle").textContent = `單元：${r.deckTitle}（共 ${r.total} 題）`;
-        $("specRoomStatus").textContent = r.status === "playing" ? "🔴 即時同步中" : r.status === "waiting" ? "⏳ 等候開始" : "🏁 對戰結束";
+        const players = r.players || {};
+        const p1 = players.p1;
+        const p2 = players.p2;
 
-        if (r.host) {
-          $("specHostName").textContent = `👑 ${r.host.name}`;
-          $("specHostStat").textContent = `${r.host.progress}/${r.total} 題` + (r.host.finished ? ` (${r.host.time}s)` : "");
-          $("specHostSub").textContent = `失誤 ${r.host.errors} 次`;
-        }
-        if (r.guest) {
-          $("specGuestName").textContent = `⚔️ ${r.guest.name}`;
-          $("specGuestStat").textContent = `${r.guest.progress}/${r.total} 題` + (r.guest.finished ? ` (${r.guest.time}s)` : "");
-          $("specGuestSub").textContent = `失誤 ${r.guest.errors} 次`;
+        $("specDeckTitle").textContent = `單元：${r.deckTitle}（共 ${r.total} 題）`;
+        $("specRoomStatus").textContent = r.status === "playing" ? "🔴 即時同步中" : r.status === "waiting" ? "⏳ 等候學生加入" : "✅ 已結束";
+
+        // Teacher Start Match Button
+        const startBtn = $("btnTeacherStartMatch");
+        if (r.status === "waiting" && (p1 || p2)) {
+          startBtn.classList.remove("hidden");
+          startBtn.onclick = async () => {
+            await updateDoc(doc(db, "rooms", code), { status: "playing" });
+          };
         } else {
-          $("specGuestName").textContent = "⚔️ 等待加入...";
-          $("specGuestStat").textContent = "--";
+          startBtn.classList.add("hidden");
+        }
+
+        if (p1) {
+          $("specP1Name").textContent = `🔵 ${p1.name}`;
+          $("specP1Stat").textContent = `${p1.progress}/${r.total} 題` + (p1.finished ? ` (${p1.time}s)` : "");
+          $("specP1Sub").textContent = `失誤 ${p1.errors} 次` + (p1.finished ? ` ｜ 正確率 ${p1.accuracy}%` : "");
+        } else {
+          $("specP1Name").textContent = "🔵 學生 1：等待加入";
+          $("specP1Stat").textContent = "--";
+          $("specP1Sub").textContent = "尚未加入";
+        }
+
+        if (p2) {
+          $("specP2Name").textContent = `🟠 ${p2.name}`;
+          $("specP2Stat").textContent = `${p2.progress}/${r.total} 題` + (p2.finished ? ` (${p2.time}s)` : "");
+          $("specP2Sub").textContent = `失誤 ${p2.errors} 次` + (p2.finished ? ` ｜ 正確率 ${p2.accuracy}%` : "");
+        } else {
+          $("specP2Name").textContent = "🟠 學生 2：等待加入";
+          $("specP2Stat").textContent = "--";
+          $("specP2Sub").textContent = "尚未加入";
         }
 
         const logBox = $("specLiveLog");
         const logs = r.logs || [];
         if (logs.length === 0) {
-          logBox.innerHTML = `<div class="log-entry">等待學生點擊第一題答案...</div>`;
+          logBox.innerHTML = `<div class="log-entry">等待學生加入房間並開始作答...</div>`;
         } else {
           logBox.innerHTML = "";
           [...logs].reverse().forEach((item) => {
@@ -1844,6 +2093,45 @@
           });
         }
       });
+    }
+
+    // Teacher Archived Matches View
+    async function loadArchivedMatches() {
+      const container = $("archivedMatchesList");
+      container.innerHTML = `<p class="help-text">讀取存檔中...</p>`;
+      try {
+        const snap = await getDocs(collection(db, "archived_matches"));
+        container.innerHTML = "";
+        if (snap.empty) {
+          container.innerHTML = `<p class="help-text">目前尚無手動備份的對戰存檔。</p>`;
+          return;
+        }
+        const items = [];
+        snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (b.archivedAt?.seconds || 0) - (a.archivedAt?.seconds || 0));
+
+        items.forEach((m) => {
+          const p1Str = m.p1 ? `${m.p1.name}（${m.p1.time}s / 正確率 ${m.p1.accuracy}%）` : "無";
+          const p2Str = m.p2 ? `${m.p2.name}（${m.p2.time}s / 正確率 ${m.p2.accuracy}%）` : "無";
+          const row = document.createElement("div");
+          row.className = "list-item";
+          row.innerHTML = `
+            <div>
+              <strong>${m.date} ｜ ${m.deckTitle}（房號 ${m.roomCode}）</strong>
+              <div class="help-text">🔵 ${p1Str} ｜ 🟠 ${p2Str}</div>
+            </div>
+            <button class="btn-sm" style="background:#fee2e2; color:var(--danger);">刪除存檔</button>
+          `;
+          row.querySelector("button").addEventListener("click", async () => {
+            if (!confirm("確定要刪除此筆存檔嗎？")) return;
+            await deleteDoc(doc(db, "archived_matches", m.id));
+            loadArchivedMatches();
+          });
+          container.appendChild(row);
+        });
+      } catch (e) {
+        container.innerHTML = `<p class="help-text">讀取失敗：${e.message}</p>`;
+      }
     }
 
     // Teacher Student Overview
@@ -1963,23 +2251,10 @@
         });
         $("newDeckTitle").value = "";
         $("newDeckBulkInput").value = "";
-        alert(`成功儲存「${title}」（共 ${parsedQuestions.length} 題）！所有學生手機重整網頁即可使用。`);
+        alert(`成功儲存「${title}」（共 ${parsedQuestions.length} 題）！`);
         await initCloudData();
       } catch (e) {
         alert("儲存失敗：" + e.message);
-      }
-    });
-
-    $("btnUpdatePwd").addEventListener("click", async () => {
-      const newPwd = $("newAdminPwdInput").value.trim();
-      if (!newPwd) return;
-      try {
-        await setDoc(doc(db, "settings", "admin"), { password: newPwd });
-        adminPassword = newPwd;
-        $("newAdminPwdInput").value = "";
-        alert("老師管理密碼已成功更新並同步至雲端！");
-      } catch (e) {
-        alert("更新密碼失敗：" + e.message);
       }
     });
 
