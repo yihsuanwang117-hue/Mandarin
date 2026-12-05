@@ -833,6 +833,23 @@
         <p class="help-text" style="margin-bottom:10px;">
           點擊學生名字即可檢視該生所有歷史測驗表現與個人錯題庫：
         </p>
+        <!-- 合併打錯名字的學生紀錄 -->
+        <div style="background:#fffbeb; border:1px solid #fde68a; padding:12px; border-radius:12px; margin-bottom:14px;">
+          <h3 style="color:#92400e; font-size:0.95rem; margin-bottom:6px;">🔀 合併學生名字（修正打錯字）</h3>
+          <div class="row-2" style="margin-bottom:8px;">
+            <div>
+              <label>來源名字 A（將被合併並刪除）</label>
+              <select id="mergeSourceSelect"></select>
+            </div>
+            <div>
+              <label>目標名字 B（保留並彙整到此名）</label>
+              <select id="mergeTargetSelect"></select>
+            </div>
+          </div>
+          <button id="btnMergeStudentRecords" class="btn btn-accent" style="padding:9px 12px; font-size:0.9rem;">
+            合併 A 的錯題與成績到 B
+          </button>
+        </div>
         <div id="teacherStudentCards" style="margin-bottom:12px;"></div>
         <div id="teacherSelectedStudentDetail" class="hidden" style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border);"></div>
       </div>
@@ -1971,6 +1988,7 @@
           rightDiv.appendChild(watchBtn);
 
           // If game is finished, show TWO requested buttons: Record & Delete
+// 只有「已結束」才顯示紀錄備份按鈕
           if (isFinished) {
             const saveRecBtn = document.createElement("button");
             saveRecBtn.className = "btn-sm";
@@ -1981,7 +1999,23 @@
               await archiveMatchRecord(r);
             });
             rightDiv.appendChild(saveRecBtn);
+          }
 
+          // 無論「等候中、對戰中、已結束」，老師隨時都能刪除房間
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-sm";
+          delBtn.style.background = "#fee2e2";
+          delBtn.style.color = "var(--danger)";
+          delBtn.textContent = isFinished ? "🗑️ 刪除紀錄" : "🗑️ 關閉刪除";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm(`確定要刪除房號 ${r.code} 嗎？（若無人在內可直接清理）`)) return;
+            await deleteDoc(doc(db, "rooms", r.code));
+            if (currentSpectatingCode === r.code) {
+              $("liveSpectatorBox").classList.add("hidden");
+              currentSpectatingCode = null;
+            }
+          });
+          rightDiv.appendChild(delBtn);
             const delBtn = document.createElement("button");
             delBtn.className = "btn-sm";
             delBtn.style.background = "#fee2e2";
@@ -2135,11 +2169,17 @@
     }
 
     // Teacher Student Overview
+   // Teacher Student Overview + Merge + Delete
     async function loadTeacherStudentOverview() {
       const container = $("teacherStudentCards");
       const detailBox = $("teacherSelectedStudentDetail");
+      const srcSel = $("mergeSourceSelect");
+      const tgtSel = $("mergeTargetSelect");
+
       container.innerHTML = `<p class="help-text">讀取雲端學生檔案中...</p>`;
       detailBox.classList.add("hidden");
+      srcSel.innerHTML = "";
+      tgtSel.innerHTML = "";
 
       try {
         const snap = await getDocs(collection(db, "students"));
@@ -2149,8 +2189,10 @@
           return;
         }
 
+        const studentNames = [];
         snap.forEach((docSnap) => {
           const s = docSnap.data();
+          studentNames.push(s.name);
           const hist = s.history || [];
           const mistakes = Object.values(s.mistakes || {}).sort((a, b) => b.count - a.count);
           const avgAcc = hist.length > 0
@@ -2164,9 +2206,14 @@
               <strong>🎓 ${s.name}</strong>
               <div class="help-text">測驗 ${hist.length} 次 ｜ 平均正確率 ${avgAcc}% ｜ 累計錯題 ${mistakes.length} 題</div>
             </div>
-            <button class="btn-ghost">檢視詳情</button>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-ghost btn-view-student">檢視詳情</button>
+              <button class="btn-sm btn-del-student" style="background:#fee2e2; color:var(--danger);">🗑️ 刪除</button>
+            </div>
           `;
-          row.querySelector("button").addEventListener("click", () => {
+
+          // 檢視詳情
+          row.querySelector(".btn-view-student").addEventListener("click", () => {
             detailBox.classList.remove("hidden");
             const mistakeHtml = mistakes.length === 0
               ? `<p class="help-text">無錯題紀錄</p>`
@@ -2180,12 +2227,74 @@
               <div style="margin-top:10px;"><strong>🕒 最近 10 次測驗紀錄：</strong>${histHtml}</div>
             `;
           });
+
+          // 刪除該學生整筆檔案
+          row.querySelector(".btn-del-student").addEventListener("click", async () => {
+            if (!confirm(`確定要永久刪除學生「${s.name}」的所有成績與錯題紀錄嗎？`)) return;
+            await deleteDoc(doc(db, "students", s.name));
+            loadTeacherStudentOverview();
+          });
+
           container.appendChild(row);
         });
+
+        // 填入合併下拉選單
+        studentNames.forEach((n) => {
+          srcSel.add(new Option(n, n));
+          tgtSel.add(new Option(n, n));
+        });
+        if (studentNames.length >= 2) tgtSel.selectedIndex = 1;
       } catch (e) {
         container.innerHTML = `<p class="help-text">讀取失敗：${e.message}</p>`;
       }
     }
+
+    // 執行合併 A 名到 B 名
+    $("btnMergeStudentRecords").addEventListener("click", async () => {
+      const sourceName = $("mergeSourceSelect").value;
+      const targetName = $("mergeTargetSelect").value;
+      if (!sourceName || !targetName || sourceName === targetName) {
+        alert("請選擇兩個不同的學生名字進行合併！");
+        return;
+      }
+      if (!confirm(`確定要將「${sourceName}」的所有錯題與測驗紀錄合併到「${targetName}」，並刪除「${sourceName}」嗎？`)) return;
+
+      try {
+        const srcSnap = await getDoc(doc(db, "students", sourceName));
+        const tgtSnap = await getDoc(doc(db, "students", targetName));
+        if (!srcSnap.exists() || !tgtSnap.exists()) return;
+
+        const srcData = srcSnap.data();
+        const tgtData = tgtSnap.data();
+
+        // 1. 合併錯題次數
+        const mergedMistakes = { ...(tgtData.mistakes || {}) };
+        Object.entries(srcData.mistakes || {}).forEach(([qKey, mItem]) => {
+          if (!mergedMistakes[qKey]) {
+            mergedMistakes[qKey] = { ...mItem };
+          } else {
+            mergedMistakes[qKey].count += (mItem.count || 1);
+          }
+        });
+
+        // 2. 合併歷史紀錄
+        const mergedHistory = [...(tgtData.history || []), ...(srcData.history || [])];
+
+        await setDoc(doc(db, "students", targetName), {
+          name: targetName,
+          mistakes: mergedMistakes,
+          history: mergedHistory,
+          updatedAt: serverTimestamp()
+        });
+
+        // 3. 刪除原本打錯名字的檔案
+        await deleteDoc(doc(db, "students", sourceName));
+        alert(`已成功將「${sourceName}」合併至「${targetName}」！`);
+        loadTeacherStudentOverview();
+      } catch (e) {
+        alert("合併失敗：" + e.message);
+      }
+    });
 
     // Teacher Deck Management
     function renderAdminDeckList() {
