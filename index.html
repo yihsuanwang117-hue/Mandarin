@@ -2309,8 +2309,7 @@
       }
     });
 
-    // Teacher Deck Management
-    function renderAdminDeckList() {
+  function renderAdminDeckList() {
       const container = $("customDeckList");
       container.innerHTML = "";
       if (customDecks.length === 0) {
@@ -2325,13 +2324,44 @@
             <strong>${d.title}</strong>
             <div class="help-text">共 ${d.questions.length} 題</div>
           </div>
-          <button class="btn-ghost" style="color:var(--danger); border-color:#fecaca;">刪除</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-sm btn-append-deck" style="background:var(--primary); color:#fff;">➕ 追加題目</button>
+            <button class="btn-ghost btn-del-deck" style="color:var(--danger); border-color:#fecaca;">刪除</button>
+          </div>
         `;
-        row.querySelector("button").addEventListener("click", async () => {
+
+        // 追加新題目到現有單元
+        row.querySelector(".btn-append-deck").addEventListener("click", async () => {
+          const raw = prompt(`請貼上要追加進「${d.title}」的題目\n（每行一題：題目 | 正解 | 干擾1 | 干擾2 | 干擾3）：`);
+          if (!raw || !raw.trim()) return;
+          const lines = raw.split(/\r?\n/).filter((l) => l.trim());
+          const added = [];
+          for (const line of lines) {
+            const parts = line.includes("|")
+              ? line.split("|").map((s) => s.trim())
+              : line.split("\t").map((s) => s.trim());
+            if (parts.length >= 5 && parts[0] && parts[1]) {
+              added.push({ q: parts[0], a: parts[1], d: [parts[2], parts[3], parts[4]] });
+            }
+          }
+          if (added.length === 0) {
+            alert("格式不正確！請確保每行都有 5 個欄位（用 | 分隔）。");
+            return;
+          }
+          await updateDoc(doc(db, "decks", d.id), {
+            questions: [...d.questions, ...added]
+          });
+          alert(`成功追加 ${added.length} 題！目前該單元共有 ${d.questions.length + added.length} 題。`);
+          await initCloudData();
+        });
+
+        // 刪除單元
+        row.querySelector(".btn-del-deck").addEventListener("click", async () => {
           if (!confirm(`確定要刪除「${d.title}」嗎？`)) return;
           await deleteDoc(doc(db, "decks", d.id));
           await initCloudData();
         });
+
         container.appendChild(row);
       });
     }
