@@ -569,14 +569,14 @@
         點選科目後即可直接輸入房號加入對戰，或進行單人自主練習
       </p>
 
-      <div class="subject-grid">
+    <div class="subject-grid">
         <div id="selectMandarinBtn" class="subject-card">
-          <div class="subject-icon">🇹🇼</div>
+          <div class="subject-icon">華</div>
           <div class="subject-title">華語學習區</div>
           <div class="subject-desc">純漢字認讀・叫色挑戰<br>生詞拼音・長句子語序</div>
         </div>
         <div id="selectEnglishBtn" class="subject-card en-card">
-          <div class="subject-icon">🇺🇸</div>
+          <div class="subject-icon">英</div>
           <div class="subject-title">英語練習區</div>
           <div class="subject-desc">國中核心單字・字義辨析<br>基礎文法時態・句型驗收</div>
         </div>
@@ -775,9 +775,9 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
         <h2 id="teacherCenterTitle" style="margin-bottom:0;">👩‍🏫 老師控場與題庫中心</h2>
         <div style="display:flex; gap:6px; align-items:center;">
-          <select id="teacherSubjectSwitcher" style="padding:5px 8px; font-size:0.85rem; width:auto; border-radius:8px;">
-            <option value="mandarin">🇹🇼 華語區</option>
-            <option value="english">🇺🇸 英語區</option>
+         <select id="teacherSubjectSwitcher" style="padding:5px 8px; font-size:0.85rem; width:auto; border-radius:8px;">
+            <option value="mandarin">華語區</option>
+            <option value="english">英語區</option>
           </select>
           <button id="btnCloseAdmin" class="btn-ghost">✕ 關閉後台</button>
         </div>
@@ -1158,7 +1158,7 @@
       const isEn = subj === "english";
       document.body.classList.toggle("english-mode", isEn);
 
-      $("currentSubjectBadge").textContent = isEn ? "🇺🇸 英語區" : "🇹🇼 華語區";
+      $("currentSubjectBadge").textContent = isEn ? "英語區" : "華語區";
       $("teacherSubjectSwitcher").value = subj;
       $("teacherCenterTitle").textContent = `👩‍🏫 老師後台（${isEn ? "英語練習區" : "華語學習區"}）`;
       $("profileViewTitle").textContent = `📊 ${isEn ? "英語" : "華語"}學習檔案庫`;
