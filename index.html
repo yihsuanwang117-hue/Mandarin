@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>華語互動對戰與學習追蹤平台</title>
+  <title>雙語互動對戰與學習追蹤平台（華語／國中英文）</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -39,9 +39,14 @@
       padding: 12px;
     }
 
+    body.english-mode {
+      --primary: #0d9488;
+      --primary-hover: #0f766e;
+    }
+
     .app-container {
       width: 100%;
-      max-width: 740px;
+      max-width: 760px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -65,8 +70,22 @@
       align-items: center;
       gap: 8px;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: var(--secondary);
+      cursor: pointer;
+    }
+
+    .subject-pill {
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 800;
+    }
+    body.english-mode .subject-pill {
+      background: #ccfbf1;
+      color: #0f766e;
     }
 
     .status-dot {
@@ -81,15 +100,17 @@
     .header-actions {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     .btn-ghost {
       background: #f8fafc;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -154,30 +175,34 @@
       gap: 10px;
     }
 
-    /* Role Gate Cards */
-    .role-grid {
+    /* Subject Gate Cards */
+    .subject-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
       margin-top: 8px;
     }
-    .role-card {
+    .subject-card {
       border: 2px solid var(--border);
       border-radius: 16px;
-      padding: 24px 14px;
+      padding: 28px 14px;
       text-align: center;
       background: #f8fafc;
       cursor: pointer;
       transition: transform 0.12s, border-color 0.2s, background 0.2s;
     }
-    .role-card:hover {
-      border-color: var(--primary);
+    .subject-card:hover {
+      border-color: #2563eb;
       background: #eff6ff;
     }
-    .role-card:active { transform: scale(0.98); }
-    .role-icon { font-size: 2.6rem; margin-bottom: 8px; }
-    .role-title { font-size: 1.15rem; font-weight: 800; color: var(--secondary); margin-bottom: 4px; }
-    .role-desc { font-size: 0.82rem; color: var(--muted); }
+    .subject-card.en-card:hover {
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+    .subject-card:active { transform: scale(0.98); }
+    .subject-icon { font-size: 3rem; margin-bottom: 10px; }
+    .subject-title { font-size: 1.25rem; font-weight: 800; color: var(--secondary); margin-bottom: 6px; }
+    .subject-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
 
     /* Buttons */
     .btn {
@@ -248,6 +273,9 @@
       padding: 16px;
       text-align: center;
       margin: 12px 0;
+    }
+    body.english-mode .room-code-box {
+      background: #f0fdfa;
     }
     .room-code-num {
       font-size: 2.5rem;
@@ -347,11 +375,11 @@
       font-size: 3.1rem;
       font-weight: 900;
       line-height: 1.25;
-      word-break: keep-all;
+      word-break: normal;
       text-shadow: 0 1px 2px rgba(0,0,0,0.15);
     }
     .question-text.sentence-size {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       text-shadow: none;
       color: var(--secondary);
     }
@@ -393,7 +421,7 @@
       border: 2px solid var(--border);
       border-radius: 14px;
       background: #fff;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: var(--secondary);
       cursor: pointer;
@@ -522,68 +550,61 @@
   <div class="app-container">
     <!-- Top Header -->
     <header>
-      <div class="brand" style="cursor:pointer;" id="brandHomeBtn">
+      <div class="brand" id="brandHomeBtn" title="返回選擇華語或英語">
         <span id="dbStatusDot" class="status-dot" title="雲端資料庫連線狀態"></span>
-        <span>華語互動對戰與追蹤台</span>
+        <span>雙語互動對戰台</span>
+        <span id="currentSubjectBadge" class="subject-pill hidden">華語區</span>
       </div>
       <div class="header-actions">
-        <button id="btnOpenProfile" class="btn-ghost">📊 我的成績與錯題</button>
-        <button id="btnSwitchRoleHeader" class="btn-ghost">🔄 切換身分</button>
+        <button id="btnOpenProfile" class="btn-ghost hidden">📊 我的錯題</button>
+        <button id="btnSwitchSubjectHeader" class="btn-ghost hidden">🌐 華語/英語</button>
+        <button id="btnOpenTeacherCorner" class="btn-ghost" style="border-color:#cbd5e1; color:#475569;">👩‍🏫 老師後台</button>
       </div>
     </header>
 
-    <!-- VIEW 0: ROLE SELECTION GATE -->
-    <section id="viewRoleGate" class="card">
-      <h2 style="justify-content:center; font-size:1.3rem;">請選擇你的登入身分</h2>
-      <p class="help-text" style="text-align:center; margin-bottom:12px;">
-        由老師出題建立對戰房間，學生輸入房間號碼即可同步連線驗收
+    <!-- VIEW 0: SUBJECT SELECTION HUB (MANDARIN VS ENGLISH) -->
+    <section id="viewSubjectHub" class="card">
+      <h2 style="justify-content:center; font-size:1.35rem;">請選擇學習科目</h2>
+      <p class="help-text" style="text-align:center; margin-bottom:14px;">
+        點選科目後即可直接輸入房號加入對戰，或進行單人自主練習
       </p>
 
-      <div class="role-grid">
-        <div id="chooseStudentBtn" class="role-card">
-          <div class="role-icon">🎓</div>
-          <div class="role-title">我是學生</div>
-          <div class="role-desc">輸入房號加入對戰<br>或查看個人錯題庫</div>
+      <div class="subject-grid">
+        <div id="selectMandarinBtn" class="subject-card">
+          <div class="subject-icon">🇹🇼</div>
+          <div class="subject-title">華語學習區</div>
+          <div class="subject-desc">純漢字認讀・叫色挑戰<br>生詞拼音・長句子語序</div>
         </div>
-        <div id="chooseTeacherBtn" class="role-card">
-          <div class="role-icon">👩‍🏫</div>
-          <div class="role-title">我是老師</div>
-          <div class="role-desc">建立本堂練習房間<br>即時觀戰與錯題管理</div>
-        </div>
-      </div>
-
-      <!-- Teacher Password Box -->
-      <div id="teacherGatePwdBox" class="hidden" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
-        <label for="teacherGatePwdInput">請輸入老師專屬密碼</label>
-        <div class="row-2">
-          <input type="password" id="teacherGatePwdInput" placeholder="輸入密碼" inputmode="numeric" />
-          <button id="btnConfirmTeacherGate" class="btn btn-primary">登入老師端</button>
+        <div id="selectEnglishBtn" class="subject-card en-card">
+          <div class="subject-icon">🇺🇸</div>
+          <div class="subject-title">英語練習區</div>
+          <div class="subject-desc">國中核心單字・字義辨析<br>基礎文法時態・句型驗收</div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 1: STUDENT HOME (ENTER ROOM CODE OR SOLO) -->
+    <!-- VIEW 1: MAIN PRACTICE & ROOM ENTRY (DIRECTLY AFTER PICKING SUBJECT) -->
     <section id="viewStudentHome" class="card hidden">
       <div class="tabs">
-        <button id="tabStudentJoin" class="tab-btn active">🔑 加入老師對戰房間</button>
+        <button id="tabStudentJoin" class="tab-btn active">🔑 輸入房號加入對戰</button>
         <button id="tabStudentSolo" class="tab-btn">🎯 單人自主練習</button>
       </div>
 
       <div class="form-group">
         <label for="playerNameInput">你的名字（輸入固定名字，系統會自動累積你的專屬錯題庫）</label>
-        <input type="text" id="playerNameInput" placeholder="例如：David / 王麗" maxlength="16" />
+        <input type="text" id="playerNameInput" placeholder="例如：David / 王麗 / Kevin" maxlength="16" />
       </div>
 
-      <!-- Student Join Room Panel -->
+      <!-- Join Room Panel -->
       <div id="studentJoinPanel">
         <div class="form-group">
           <label for="joinCodeInput">輸入老師給的 4 位數房間號碼</label>
-          <input type="text" id="joinCodeInput" placeholder="例如：4829" maxlength="4" inputmode="numeric" style="font-size:1.3rem; font-weight:800; letter-spacing:4px; text-align:center;" />
+          <input type="text" id="joinCodeInput" placeholder="例如：4829" maxlength="4" inputmode="numeric" style="font-size:1.35rem; font-weight:800; letter-spacing:4px; text-align:center;" />
         </div>
         <button id="btnConfirmJoin" class="btn btn-success">🚀 加入房間準備對戰</button>
       </div>
 
-      <!-- Student Solo Panel -->
+      <!-- Solo Panel -->
       <div id="studentSoloPanel" class="hidden">
         <div class="form-group">
           <label for="soloDeckSelect">選擇練習單元</label>
@@ -610,7 +631,7 @@
       </div>
     </section>
 
-    <!-- VIEW 2: STUDENT MULTIPLAYER LOBBY -->
+    <!-- VIEW 2: MULTIPLAYER LOBBY -->
     <section id="viewLobby" class="card hidden">
       <h2>⏳ 對戰等候室</h2>
       <div class="room-code-box">
@@ -630,7 +651,7 @@
 
       <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
         <div style="text-align:center; color: var(--primary); font-weight:700; padding: 10px; background:#eff6ff; border-radius:10px;">
-          已進入房間！等待老師按下「開始對戰」後將同步倒數...
+          已進入房間！等待老師在後台按下「開始對戰」...
         </div>
         <button id="btnLeaveLobby" class="btn btn-ghost">離開房間</button>
       </div>
@@ -705,14 +726,14 @@
           <div id="missedWordsList" style="font-size:0.9rem; color:var(--text); line-height:1.5;"></div>
         </div>
 
-        <button id="btnBackHome" class="btn btn-primary">返回學生首頁</button>
+        <button id="btnBackHome" class="btn btn-primary">返回練習首頁</button>
       </div>
     </section>
 
     <!-- VIEW 5: STUDENT PERSONAL PROFILE & MISTAKE BANK -->
     <section id="viewProfile" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2>📊 學生個人學習檔案庫</h2>
+        <h2 id="profileViewTitle">📊 個人學習檔案庫</h2>
         <button id="btnCloseProfile" class="btn-ghost">✕ 返回</button>
       </div>
 
@@ -749,137 +770,151 @@
       </div>
     </section>
 
-    <!-- VIEW 6: TEACHER CENTER -->
+    <!-- VIEW 6: TEACHER CENTER (OPENED FROM TOP-RIGHT BUTTON) -->
     <section id="viewAdmin" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2>👩‍🏫 老師控場與數據中心</h2>
-        <button id="btnCloseAdmin" class="btn-ghost">✕ 登出老師端</button>
-      </div>
-
-      <div class="tabs four-col">
-        <button id="subTabMonitor" class="tab-btn active">📡 出題與觀戰</button>
-        <button id="subTabStudents" class="tab-btn">🎓 學生錯題庫</button>
-        <button id="subTabArchives" class="tab-btn">🗂️ 對戰存檔</button>
-        <button id="subTabDecks" class="tab-btn">📚 雲端題庫</button>
-      </div>
-
-      <!-- SUB-TAB 1: TEACHER CREATE ROOM & LIVE MONITOR -->
-      <div id="panelMonitor">
-        <!-- Teacher Create Room Card -->
-        <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:14px; border-radius:14px; margin-bottom:16px;">
-          <h3 style="color:var(--primary); margin-bottom:10px;">🏠 建立本堂課對戰房間（產生房號給學生）</h3>
-          <div class="form-group">
-            <label for="teacherDeckSelect">選擇本輪驗收單元 / 題庫</label>
-            <select id="teacherDeckSelect"></select>
-          </div>
-          <div class="row-2 form-group">
-            <div>
-              <label for="teacherCountSelect">題目數量</label>
-              <select id="teacherCountSelect">
-                <option value="6">6 題（快速暖身）</option>
-                <option value="10" selected>10 題（標準驗收）</option>
-                <option value="15">15 題（深度挑戰）</option>
-              </select>
-            </div>
-            <div id="teacherStroopRuleBox">
-              <label for="teacherStroopRuleSelect">叫色作答規則</label>
-              <select id="teacherStroopRuleSelect">
-                <option value="meaning">看「漢字意思」點選</option>
-                <option value="ink">看「字體顏色」點選</option>
-              </select>
-            </div>
-          </div>
-          <button id="btnTeacherCreateRoom" class="btn btn-primary">✨ 建立房間並產生 4 位數房號</button>
-        </div>
-
-        <!-- Active Rooms List -->
-        <h3>📋 目前房間列表（點擊「觀戰」可控制開始與即時監看）</h3>
-        <div id="activeRoomsList" style="margin-bottom:14px;"></div>
-
-        <!-- Live Spectator Panel -->
-        <div id="liveSpectatorBox" class="hidden" style="border-top:2px solid var(--border); padding-top:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
-            <h3>🔴 房間：<span id="specRoomCode" style="color:var(--primary); font-size:1.35rem; letter-spacing:2px;">----</span></h3>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <span id="specRoomStatus" class="badge-tag live">連線中</span>
-              <button id="btnTeacherStartMatch" class="btn-sm hidden" style="background:var(--success); color:#fff; padding:7px 14px; font-size:0.9rem;">🔥 開始對戰！</button>
-            </div>
-          </div>
-          <div id="specDeckTitle" class="help-text" style="margin-bottom:10px; font-weight:700;"></div>
-
-          <!-- Two Students Live Cards -->
-          <div class="stat-grid">
-            <div class="stat-card">
-              <div style="font-weight:800; color:var(--primary);" id="specP1Name">🔵 學生 1：等待加入</div>
-              <div style="font-size:1.2rem; font-weight:900; margin:4px 0;" id="specP1Stat">--</div>
-              <div class="help-text" id="specP1Sub">失誤 0 次</div>
-            </div>
-            <div class="stat-card">
-              <div style="font-weight:800; color:var(--accent);" id="specP2Name">🟠 學生 2：等待加入</div>
-              <div style="font-size:1.2rem; font-weight:900; margin:4px 0;" id="specP2Stat">--</div>
-              <div class="help-text" id="specP2Sub">失誤 0 次</div>
-            </div>
-          </div>
-
-          <label>⚡ 學生即時作答動態（最新在最上方）</label>
-          <div id="specLiveLog" class="live-log-box">
-            <div class="log-entry">等待學生加入房間並開始作答...</div>
-          </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+        <h2 id="teacherCenterTitle" style="margin-bottom:0;">👩‍🏫 老師控場與題庫中心</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="teacherSubjectSwitcher" style="padding:5px 8px; font-size:0.85rem; width:auto; border-radius:8px;">
+            <option value="mandarin">🇹🇼 華語區</option>
+            <option value="english">🇺🇸 英語區</option>
+          </select>
+          <button id="btnCloseAdmin" class="btn-ghost">✕ 關閉後台</button>
         </div>
       </div>
 
-      <!-- SUB-TAB 2: ALL STUDENTS PERFORMANCE & MISTAKE BANKS -->
-      <div id="panelStudents" class="hidden">
-        <p class="help-text" style="margin-bottom:10px;">
-          點擊學生名字即可檢視該生所有歷史測驗表現與個人錯題庫：
-        </p>
-        <!-- 合併打錯名字的學生紀錄 -->
-        <div style="background:#fffbeb; border:1px solid #fde68a; padding:12px; border-radius:12px; margin-bottom:14px;">
-          <h3 style="color:#92400e; font-size:0.95rem; margin-bottom:6px;">🔀 合併學生名字（修正打錯字）</h3>
-          <div class="row-2" style="margin-bottom:8px;">
-            <div>
-              <label>來源名字 A（將被合併並刪除）</label>
-              <select id="mergeSourceSelect"></select>
-            </div>
-            <div>
-              <label>目標名字 B（保留並彙整到此名）</label>
-              <select id="mergeTargetSelect"></select>
-            </div>
-          </div>
-          <button id="btnMergeStudentRecords" class="btn btn-accent" style="padding:9px 12px; font-size:0.9rem;">
-            合併 A 的錯題與成績到 B
-          </button>
+      <!-- Password Gate -->
+      <div id="teacherPwdGateBox" style="padding:10px 0;">
+        <label for="teacherPwdInput">請輸入老師專屬密碼</label>
+        <div class="row-2">
+          <input type="password" id="teacherPwdInput" placeholder="輸入密碼" inputmode="numeric" />
+          <button id="btnUnlockTeacher" class="btn btn-primary">進入老師後台</button>
         </div>
-        <div id="teacherStudentCards" style="margin-bottom:12px;"></div>
-        <div id="teacherSelectedStudentDetail" class="hidden" style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border);"></div>
       </div>
 
-      <!-- SUB-TAB 3: ARCHIVED MATCH RECORDS -->
-      <div id="panelArchives" class="hidden">
-        <p class="help-text" style="margin-bottom:10px;">
-          這裡保存了老師在觀戰列表中點擊「📥 紀錄該次答題狀況」的完整對戰歷史紀錄：
-        </p>
-        <div id="archivedMatchesList"></div>
-      </div>
-
-      <!-- SUB-TAB 4: INFINITE CLOUD DECKS -->
-      <div id="panelDecks" class="hidden">
-        <div style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
-          <h3>➕ 新增無限擴充練習單元</h3>
-          <div class="form-group">
-            <label>單元名稱</label>
-            <input type="text" id="newDeckTitle" placeholder="例如：第6課 長句語序與買東西" />
-          </div>
-          <div class="form-group">
-            <label>批次輸入題目（每行一題：題目 | 正確答案 | 干擾1 | 干擾2 | 干擾3）</label>
-            <textarea id="newDeckBulkInput" rows="5" placeholder="出去 | go out | come in | eat | sleep&#10;我們下次（ ）一起來吧！ | 再 | 還 | 都 | 很&#10;我的漢語（ ）不好。 | 還 | 再 | 次 | 位"></textarea>
-            <p class="help-text">💡 可直接從 Excel 複製 5 欄貼上，系統會自動辨識 Tab 或 | 符號。</p>
-          </div>
-          <button id="btnSaveNewDeck" class="btn btn-success">☁️ 儲存並同步至雲端題庫</button>
+      <!-- Unlocked Teacher Content -->
+      <div id="teacherUnlockedContent" class="hidden">
+        <div class="tabs four-col">
+          <button id="subTabMonitor" class="tab-btn active">📡 出題與觀戰</button>
+          <button id="subTabStudents" class="tab-btn">🎓 學生錯題庫</button>
+          <button id="subTabArchives" class="tab-btn">🗂️ 對戰存檔</button>
+          <button id="subTabDecks" class="tab-btn">📚 雲端題庫</button>
         </div>
 
-        <h3>☁️ 已建立的雲端自訂題庫</h3>
-        <div id="customDeckList"></div>
+        <!-- SUB-TAB 1: TEACHER CREATE ROOM & LIVE MONITOR -->
+        <div id="panelMonitor">
+          <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:14px; border-radius:14px; margin-bottom:16px;">
+            <h3 id="teacherCreateRoomHeading" style="color:var(--primary); margin-bottom:10px;">🏠 建立本堂課對戰房間（產生房號給學生）</h3>
+            <div class="form-group">
+              <label for="teacherDeckSelect">選擇本輪驗收單元 / 題庫</label>
+              <select id="teacherDeckSelect"></select>
+            </div>
+            <div class="row-2 form-group">
+              <div>
+                <label for="teacherCountSelect">題目數量</label>
+                <select id="teacherCountSelect">
+                  <option value="6">6 題（快速暖身）</option>
+                  <option value="10" selected>10 題（標準驗收）</option>
+                  <option value="15">15 題（深度挑戰）</option>
+                </select>
+              </div>
+              <div id="teacherStroopRuleBox">
+                <label for="teacherStroopRuleSelect">叫色作答規則</label>
+                <select id="teacherStroopRuleSelect">
+                  <option value="meaning">看「漢字意思」點選</option>
+                  <option value="ink">看「字體顏色」點選</option>
+                </select>
+              </div>
+            </div>
+            <button id="btnTeacherCreateRoom" class="btn btn-primary">✨ 建立房間並產生 4 位數房號</button>
+          </div>
+
+          <h3>📋 目前房間列表（點擊「觀戰」可控制開始與即時監看）</h3>
+          <div id="activeRoomsList" style="margin-bottom:14px;"></div>
+
+          <div id="liveSpectatorBox" class="hidden" style="border-top:2px solid var(--border); padding-top:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+              <h3>🔴 房間：<span id="specRoomCode" style="color:var(--primary); font-size:1.35rem; letter-spacing:2px;">----</span></h3>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span id="specRoomStatus" class="badge-tag live">連線中</span>
+                <button id="btnTeacherStartMatch" class="btn-sm hidden" style="background:var(--success); color:#fff; padding:7px 14px; font-size:0.9rem;">🔥 開始對戰！</button>
+              </div>
+            </div>
+            <div id="specDeckTitle" class="help-text" style="margin-bottom:10px; font-weight:700;"></div>
+
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div style="font-weight:800; color:var(--primary);" id="specP1Name">🔵 學生 1：等待加入</div>
+                <div style="font-size:1.2rem; font-weight:900; margin:4px 0;" id="specP1Stat">--</div>
+                <div class="help-text" id="specP1Sub">失誤 0 次</div>
+              </div>
+              <div class="stat-card">
+                <div style="font-weight:800; color:var(--accent);" id="specP2Name">🟠 學生 2：等待加入</div>
+                <div style="font-size:1.2rem; font-weight:900; margin:4px 0;" id="specP2Stat">--</div>
+                <div class="help-text" id="specP2Sub">失誤 0 次</div>
+              </div>
+            </div>
+
+            <label>⚡ 學生即時作答動態（最新在最上方）</label>
+            <div id="specLiveLog" class="live-log-box">
+              <div class="log-entry">等待學生加入房間並開始作答...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: ALL STUDENTS PERFORMANCE & MISTAKE BANKS -->
+        <div id="panelStudents" class="hidden">
+          <div style="background:#fffbeb; border:1px solid #fde68a; padding:12px; border-radius:12px; margin-bottom:14px;">
+            <h3 style="color:#92400e; font-size:0.95rem; margin-bottom:6px;">🔀 合併學生名字（修正打錯字）</h3>
+            <div class="row-2" style="margin-bottom:8px;">
+              <div>
+                <label>來源名字 A（將被合併並刪除）</label>
+                <select id="mergeSourceSelect"></select>
+              </div>
+              <div>
+                <label>目標名字 B（保留並彙整到此名）</label>
+                <select id="mergeTargetSelect"></select>
+              </div>
+            </div>
+            <button id="btnMergeStudentRecords" class="btn btn-accent" style="padding:9px 12px; font-size:0.9rem;">
+              合併 A 的錯題與成績到 B
+            </button>
+          </div>
+
+          <p class="help-text" style="margin-bottom:10px;">
+            點擊學生名字即可檢視該生所有歷史測驗表現與個人錯題庫：
+          </p>
+          <div id="teacherStudentCards" style="margin-bottom:12px;"></div>
+          <div id="teacherSelectedStudentDetail" class="hidden" style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border);"></div>
+        </div>
+
+        <!-- SUB-TAB 3: ARCHIVED MATCH RECORDS -->
+        <div id="panelArchives" class="hidden">
+          <p class="help-text" style="margin-bottom:10px;">
+            這裡保存了老師在觀戰列表中點擊「📥 紀錄該次答題狀況」的完整對戰歷史紀錄：
+          </p>
+          <div id="archivedMatchesList"></div>
+        </div>
+
+        <!-- SUB-TAB 4: INFINITE CLOUD DECKS -->
+        <div id="panelDecks" class="hidden">
+          <div style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
+            <h3 id="newDeckHeading">➕ 新增無限擴充練習單元</h3>
+            <div class="form-group">
+              <label>單元名稱</label>
+              <input type="text" id="newDeckTitle" placeholder="例如：國中英文 Unit 3 食物與量詞" />
+            </div>
+            <div class="form-group">
+              <label>批次輸入題目（每行一題：題目 | 正確答案 | 干擾1 | 干擾2 | 干擾3）</label>
+              <textarea id="newDeckBulkInput" rows="5" placeholder="delicious | 美味的；可口的 | 昂貴的 | 危險的 | 無聊的&#10;She ( ) to school by bus every morning. | goes | go | going | went"></textarea>
+              <p class="help-text">💡 可直接從 Excel 複製 5 欄貼上，系統會自動辨識 Tab 或 | 符號。</p>
+            </div>
+            <button id="btnSaveNewDeck" class="btn btn-success">☁️ 儲存並同步至雲端題庫</button>
+          </div>
+
+          <h3 id="customDeckListHeading">☁️ 已建立的雲端自訂題庫</h3>
+          <div id="customDeckList"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -914,10 +949,13 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Fixed Teacher Password
     const TEACHER_PASSWORD = "1107";
 
-    // 10 Specified Colors
+    // Current Subject: 'mandarin' | 'english'
+    let currentSubject = "mandarin";
+    let teacherUnlocked = false;
+
+    // 10 Specified Colors (Mandarin)
     const COLORS_10 = [
       { word: "白色", hex: "#FFFFFF", textHex: "#1e293b" },
       { word: "紫色", hex: "#9333EA", textHex: "#9333EA" },
@@ -931,32 +969,35 @@
       { word: "黑色", hex: "#0F172A", textHex: "#0F172A" }
     ];
 
-    // Built-in Decks
-    const BUILTIN_DECKS = [
+    // Built-in Mandarin Decks
+    const MANDARIN_BUILTIN_DECKS = [
       {
         id: "stroop_bw",
+        subject: "mandarin",
         title: "📖 純漢字認讀：顏色詞彙（無拼音・10色）",
         type: "stroop",
         mode: "bw"
       },
       {
         id: "stroop_conflict",
+        subject: "mandarin",
         title: "🎨 Stroop 叫色干擾挑戰（10色）",
         type: "stroop",
         mode: "conflict"
       },
       {
         id: "stroop_congruent",
+        subject: "mandarin",
         title: "✨ 顏色暖身認讀（字色一致・10色）",
         type: "stroop",
         mode: "congruent"
       },
       {
         id: "lesson_restaurant",
+        subject: "mandarin",
         title: "🍜 本週驗收：餐廳點餐、拼音與「再 vs 還」",
         type: "custom",
         questions: [
-          // --- 詞義理解 ---
           { q: "出去", a: "go out", d: ["come in", "sit down", "go home"] },
           { q: "飯店", a: "restaurant / hotel", d: ["hospital", "school", "library"] },
           { q: "告訴", a: "to tell", d: ["to ask", "to listen", "to write"] },
@@ -968,49 +1009,86 @@
           { q: "雞肉飯", a: "chicken rice", d: ["beef noodles", "fish soup", "fried rice"] },
           { q: "魚湯", a: "fish soup", d: ["beef soup", "tea", "water"] },
           { q: "兩個肉夠嗎？", a: "Are two meat dishes enough?", d: ["Is it delicious?", "How much is it?", "What do you want?"] },
-          // --- 語法：再 vs 還 ---
           { q: "我們下次（ ）一起來吧！", a: "再", d: ["還", "也", "都"] },
           { q: "我的漢語（ ）不好。", a: "還", d: ["再", "次", "位"] },
           { q: "這碗雞肉飯太好吃了，我想（ ）點一碗。", a: "再", d: ["還", "很", "都"] },
-          { q: "已經九點了，他（ ）在飯店吃飯。", a: "還", d: ["再", "又", "就"] },
-          // --- 純漢字拼音判讀（聲調與聲母精準辨析）---
           { q: "「出去」的正確拼音是？", a: "chū qù", d: ["chū qǔ", "cū qù", "chù qū"] },
           { q: "「告訴」的正確拼音是？", a: "gào su", d: ["kào su", "gǎo sù", "gào shù"] },
           { q: "「有時候」的正確拼音是？", a: "yǒu shí hou", d: ["yǒu sí hou", "yòu shí hòu", "yǒu shǐ hou"] },
           { q: "「哪些」的正確拼音是？", a: "nǎ xiē", d: ["nà xiē", "lǎ xiē", "nǎ xüē"] },
-          { q: "「牛肉麵」的正確拼音是？", a: "niú ròu miàn", d: ["liú ròu miàn", "niú yòu miàn", "niǔ ròu mián"] },
-          { q: "「雞肉飯」的正確拼音是？", a: "jī ròu fàn", d: ["qī ròu fàn", "jǐ ròu fán", "zhī ròu fàn"] },
-          { q: "「魚湯」的正確拼音是？", a: "yú tāng", d: ["yǔ tāng", "yú táng", "wú tāng"] },
-          { q: "「飯店」的正確拼音是？", a: "fàn diàn", d: ["huàn diàn", "fǎn diǎn", "fàn tiàn"] }
+          { q: "「牛肉麵」的正確拼音是？", a: "niú ròu miàn", d: ["liú ròu miàn", "niú yòu miàn", "niǔ ròu mián"] }
         ]
       },
       {
         id: "long_sentences_places_clothes",
+        subject: "mandarin",
         title: "🧩 長句子語序、拼音與場所服裝綜合驗收",
         type: "custom",
         questions: [
-          // --- 詞義與語序 ---
           { q: "圖書館", a: "library", d: ["restaurant", "park", "hospital"] },
           { q: "襯衫", a: "shirt", d: ["pants", "shoes", "hat"] },
           { q: "裙子", a: "skirt / dress", d: ["shirt", "shoes", "jacket"] },
           { q: "外套", a: "coat / jacket", d: ["socks", "skirt", "bag"] },
-          { q: "哪一句的中文語序最自然？", a: "我昨天在學校旁邊的商店買了一件藍色襯衫。", d: ["我買了一件藍色襯衫昨天在學校旁邊的商店。", "我在學校旁邊的商店昨天買了一件藍色襯衫。", "昨天我買了一件藍色襯衫在學校旁邊的商店。"] },
-          { q: "請選出語序正確的長句：", a: "穿粉紅色裙子的那個女生正在飯店裡喝魚湯。", d: ["那個女生正在飯店裡穿粉紅色裙子的喝魚湯。", "正在飯店裡喝魚湯穿粉紅色裙子的那個女生。", "穿粉紅色裙子的喝魚湯那個女生正在飯店裡。"] },
+          { q: "哪一句的中文語序最自然？", a: "我昨天在商店買了一件新的咖啡色外套。", d: ["我買了一件新的咖啡色外套昨天在商店。", "我昨天買了一件咖啡色外套新的在商店。", "昨天我買了一件在商店新的咖啡色外套。"] },
+          { q: "請選出語序正確的長句：", a: "穿粉紅色裙子的那個女生覺得這雙鞋子很好看。", d: ["那個女生覺得穿粉紅色裙子的這雙鞋子很好看。", "覺得這雙鞋子很好看穿粉紅色裙子的那個女生。", "穿粉紅色裙子的這雙鞋子那個女生覺得很好看。"] },
           { q: "雖然這家店的雞肉飯很好吃，（ ）人太多了，我們下次再來吧！", a: "可是", d: ["所以", "因為", "而且"] },
           { q: "這件咖啡色的外套太貴了，我們去（ ）商店再看看吧！", a: "別的", d: ["哪些", "下次", "有時候"] },
-          // --- 純漢字拼音判讀 ---
           { q: "「圖書館」的正確拼音是？", a: "tú shū guǎn", d: ["dú shū guǎn", "tú sū guǎn", "tǔ shù guàn"] },
           { q: "「襯衫」的正確拼音是？", a: "chèn shān", d: ["cèn sān", "chèng shān", "chén shǎn"] },
           { q: "「裙子」的正確拼音是？", a: "qún zi", d: ["jún zi", "qǔn zi", "xún zi"] },
-          { q: "「外套」的正確拼音是？", a: "wài tào", d: ["wài dào", "wǎi táo", "huài tào"] },
-          { q: "「商店」的正確拼音是？", a: "shāng diàn", d: ["sāng diàn", "shàng tiàn", "chāng diàn"] },
-          { q: "「顏色」的正確拼音是？", a: "yán sè", d: ["yǎn shè", "yuán sè", "yán shě"] }
+          { q: "「外套」的正確拼音是？", a: "wài tào", d: ["wài dào", "wǎi táo", "huài tào"] }
+        ]
+      }
+    ];
+
+    // Built-in Junior High English Decks
+    const ENGLISH_BUILTIN_DECKS = [
+      {
+        id: "en_vocab_basic",
+        subject: "english",
+        title: "📘 國中英文基礎：核心單字與字義辨析",
+        type: "custom",
+        questions: [
+          { q: "delicious", a: "美味的；可口的", d: ["昂貴的", "危險的", "安靜的"] },
+          { q: "library", a: "圖書館", d: ["博物館", "醫院", "超級市場"] },
+          { q: "expensive", a: "昂貴的", d: ["便宜的", "強壯的", "生氣的"] },
+          { q: "jacket", a: "夾克；外套", d: ["襪子", "手套", "褲子"] },
+          { q: "usually", a: "通常", d: ["從不", "很少", "昨天"] },
+          { q: "borrow", a: "借入", d: ["忘記", "修理", "回答"] },
+          { q: "hungry", a: "飢餓的", d: ["口渴的", "疲倦的", "興奮的"] },
+          { q: "weather", a: "天氣", d: ["季節", "週末", "假期"] },
+          { q: "practice", a: "練習", d: ["準備", "決定", "相信"] },
+          { q: "different", a: "不同的", d: ["困難的", "重要的", "受歡迎的"] },
+          { q: "restaurant", a: "餐廳", d: ["車站", "公園", "銀行"] },
+          { q: "convenient", a: "方便的", d: ["健康的", "禮貌的", "誠實的"] },
+          { q: "yesterday", a: "昨天", d: ["明天", "今天", "下週"] },
+          { q: "sweater", a: "毛衣", d: ["裙子", "襯衫", "帽子"] }
+        ]
+      },
+      {
+        id: "en_grammar_basic",
+        subject: "english",
+        title: "✍️ 國中英文文法：時態、介系詞與基礎句型",
+        type: "custom",
+        questions: [
+          { q: "Listen! The birds ( ) in the tree.", a: "are singing", d: ["sing", "sang", "will sing"] },
+          { q: "My brother ( ) basketball with his friends yesterday.", a: "played", d: ["plays", "is playing", "play"] },
+          { q: "She ( ) to school by bus every morning.", a: "goes", d: ["go", "going", "went"] },
+          { q: "There ( ) two books and a pen on the desk.", a: "are", d: ["is", "am", "be"] },
+          { q: "We usually have English class ( ) Monday morning.", a: "on", d: ["in", "at", "for"] },
+          { q: "How ( ) water do you drink every day?", a: "much", d: ["many", "long", "often"] },
+          { q: "Tom is ( ) than his younger sister.", a: "taller", d: ["tall", "tallest", "more tall"] },
+          { q: "He ( ) late for school because he gets up early.", a: "is never", d: ["never is", "does never", "never does"] },
+          { q: "I want ( ) a new jacket this weekend.", a: "to buy", d: ["buy", "buying", "bought"] },
+          { q: "Look! Who ( ) over there?", a: "is running", d: ["runs", "ran", "run"] },
+          { q: "My birthday is ( ) October.", a: "in", d: ["on", "at", "to"] },
+          { q: "( ) you go to the library last night?", a: "Did", d: ["Do", "Does", "Were"] }
         ]
       }
     ];
 
     // State
-    let allDecks = [...BUILTIN_DECKS];
+    let allDecks = [];
     let customDecks = [];
     let currentRoomId = null;
     let mySeat = null; // 'p1' | 'p2' | 'solo'
@@ -1063,28 +1141,86 @@
     }
 
     function switchView(viewId) {
-      ["viewRoleGate", "viewStudentHome", "viewLobby", "viewGame", "viewResult", "viewProfile", "viewAdmin"].forEach((v) => {
+      ["viewSubjectHub", "viewStudentHome", "viewLobby", "viewGame", "viewResult", "viewProfile", "viewAdmin"].forEach((v) => {
         $(v).classList.add("hidden");
       });
       $(viewId).classList.remove("hidden");
+
+      const inHub = viewId === "viewSubjectHub";
+      $("currentSubjectBadge").classList.toggle("hidden", inHub);
+      $("btnSwitchSubjectHeader").classList.toggle("hidden", inHub);
+      $("btnOpenProfile").classList.toggle("hidden", inHub);
     }
 
-    // ================= ROLE GATE NAVIGATION =================
-    $("chooseStudentBtn").addEventListener("click", () => {
+    // ================= SUBJECT SELECTION (DIRECT TO PRACTICE VIEW) =================
+    function applySubjectUI(subj) {
+      currentSubject = subj;
+      const isEn = subj === "english";
+      document.body.classList.toggle("english-mode", isEn);
+
+      $("currentSubjectBadge").textContent = isEn ? "🇺🇸 英語區" : "🇹🇼 華語區";
+      $("teacherSubjectSwitcher").value = subj;
+      $("teacherCenterTitle").textContent = `👩‍🏫 老師後台（${isEn ? "英語練習區" : "華語學習區"}）`;
+      $("profileViewTitle").textContent = `📊 ${isEn ? "英語" : "華語"}學習檔案庫`;
+      $("teacherCreateRoomHeading").textContent = `🏠 建立本堂「${isEn ? "英語" : "華語"}」對戰房間`;
+      $("newDeckHeading").textContent = `➕ 新增「${isEn ? "英語" : "華語"}」練習單元`;
+      $("customDeckListHeading").textContent = `☁️ 已建立的「${isEn ? "英語" : "華語"}」雲端題庫`;
+
+      if (isEn) {
+        $("newDeckTitle").placeholder = "例如：國中英文 Unit 3 食物與量詞";
+        $("newDeckBulkInput").placeholder = "delicious | 美味的；可口的 | 昂貴的 | 危險的 | 無聊的\nShe ( ) to school by bus every morning. | goes | go | going | went";
+      } else {
+        $("newDeckTitle").placeholder = "例如：第6課 長句語序與買東西";
+        $("newDeckBulkInput").placeholder = "出去 | go out | come in | eat | sleep\n我們下次（ ）一起來吧！ | 再 | 還 | 都 | 很";
+      }
+
+      renderDeckDropdowns();
+      renderAdminDeckList();
+    }
+
+    function enterSubjectDirectly(subj) {
+      applySubjectUI(subj);
       switchView("viewStudentHome");
+    }
+
+    $("selectMandarinBtn").addEventListener("click", () => enterSubjectDirectly("mandarin"));
+    $("selectEnglishBtn").addEventListener("click", () => enterSubjectDirectly("english"));
+
+    $("btnSwitchSubjectHeader").addEventListener("click", () => {
+      if (roomUnsubscribe) roomUnsubscribe();
+      if (roomsListUnsubscribe) roomsListUnsubscribe();
+      if (spectatorUnsubscribe) spectatorUnsubscribe();
+      currentRoomId = null;
+      $("viewGame").classList.remove("active-game");
+      switchView("viewSubjectHub");
     });
 
-    $("chooseTeacherBtn").addEventListener("click", () => {
-      $("teacherGatePwdBox").classList.remove("hidden");
-      $("teacherGatePwdInput").focus();
+    $("brandHomeBtn").addEventListener("click", () => {
+      $("btnSwitchSubjectHeader").click();
     });
 
-    $("btnConfirmTeacherGate").addEventListener("click", () => {
-      const pwd = $("teacherGatePwdInput").value.trim();
+    // ================= TOP-RIGHT TEACHER CORNER =================
+    $("btnOpenTeacherCorner").addEventListener("click", () => {
+      switchView("viewAdmin");
+      if (teacherUnlocked) {
+        $("teacherPwdGateBox").classList.add("hidden");
+        $("teacherUnlockedContent").classList.remove("hidden");
+        startMonitoringActiveRooms();
+        renderAdminDeckList();
+      } else {
+        $("teacherPwdGateBox").classList.remove("hidden");
+        $("teacherUnlockedContent").classList.add("hidden");
+        $("teacherPwdInput").focus();
+      }
+    });
+
+    $("btnUnlockTeacher").addEventListener("click", () => {
+      const pwd = $("teacherPwdInput").value.trim();
       if (pwd === TEACHER_PASSWORD) {
-        $("teacherGatePwdInput").value = "";
-        $("teacherGatePwdBox").classList.add("hidden");
-        switchView("viewAdmin");
+        teacherUnlocked = true;
+        $("teacherPwdInput").value = "";
+        $("teacherPwdGateBox").classList.add("hidden");
+        $("teacherUnlockedContent").classList.remove("hidden");
         startMonitoringActiveRooms();
         renderAdminDeckList();
       } else {
@@ -1092,21 +1228,24 @@
       }
     });
 
-    $("teacherGatePwdInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") $("btnConfirmTeacherGate").click();
+    $("teacherPwdInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("btnUnlockTeacher").click();
     });
 
-    $("btnSwitchRoleHeader").addEventListener("click", () => {
-      if (roomUnsubscribe) roomUnsubscribe();
+    $("teacherSubjectSwitcher").addEventListener("change", (e) => {
+      applySubjectUI(e.target.value);
+      $("liveSpectatorBox").classList.add("hidden");
+      if (teacherUnlocked) {
+        startMonitoringActiveRooms();
+        loadTeacherStudentOverview();
+        loadArchivedMatches();
+      }
+    });
+
+    $("btnCloseAdmin").addEventListener("click", () => {
       if (roomsListUnsubscribe) roomsListUnsubscribe();
       if (spectatorUnsubscribe) spectatorUnsubscribe();
-      currentRoomId = null;
-      $("viewGame").classList.remove("active-game");
-      switchView("viewRoleGate");
-    });
-
-    $("brandHomeBtn").addEventListener("click", () => {
-      $("btnSwitchRoleHeader").click();
+      switchView("viewStudentHome");
     });
 
     // ================= CLOUD DATA INIT =================
@@ -1115,7 +1254,13 @@
         const decksSnap = await getDocs(collection(db, "decks"));
         customDecks = [];
         decksSnap.forEach((docSnap) => {
-          customDecks.push({ id: docSnap.id, ...docSnap.data(), type: "custom" });
+          const dData = docSnap.data();
+          customDecks.push({
+            id: docSnap.id,
+            subject: dData.subject || "mandarin",
+            ...dData,
+            type: "custom"
+          });
         });
 
         $("dbStatusDot").classList.add("online");
@@ -1127,8 +1272,14 @@
       }
     }
 
+    function getSubjectDecks() {
+      const subjCustom = customDecks.filter((d) => (d.subject || "mandarin") === currentSubject);
+      const subjBuiltin = currentSubject === "english" ? ENGLISH_BUILTIN_DECKS : MANDARIN_BUILTIN_DECKS;
+      return [...subjCustom, ...subjBuiltin];
+    }
+
     function renderDeckDropdowns() {
-      allDecks = [...customDecks, ...BUILTIN_DECKS];
+      allDecks = getSubjectDecks();
       ["teacherDeckSelect", "soloDeckSelect"].forEach((selId) => {
         const select = $(selId);
         if (!select) return;
@@ -1160,7 +1311,7 @@
     $("teacherDeckSelect").addEventListener("change", () => updateStroopRuleVisibility("teacherDeckSelect", "teacherStroopRuleBox"));
     $("soloDeckSelect").addEventListener("change", () => updateStroopRuleVisibility("soloDeckSelect", "soloStroopRuleBox"));
 
-    // Student Home Tabs
+    // Home Tabs
     $("tabStudentJoin").addEventListener("click", () => {
       $("tabStudentJoin").classList.add("active");
       $("tabStudentSolo").classList.remove("active");
@@ -1177,7 +1328,7 @@
 
     // Build Question List
     function buildQuestionList(deckId, count, stroopRule) {
-      const deck = allDecks.find((d) => d.id === deckId) || BUILTIN_DECKS[0];
+      const deck = allDecks.find((d) => d.id === deckId) || allDecks[0];
       const list = [];
 
       if (deck.type === "stroop") {
@@ -1254,7 +1405,11 @@
       return "";
     }
 
-    // ================= STUDENT JOIN ROOM (FIXED P1 / P2 SEATS) =================
+    function getStudentDocId(studentName) {
+      return `${currentSubject}_${studentName.trim()}`;
+    }
+
+    // ================= STUDENT JOIN ROOM =================
     $("btnConfirmJoin").addEventListener("click", async () => {
       const name = getStudentName();
       if (!name) {
@@ -1276,6 +1431,10 @@
           return;
         }
         const data = snap.data();
+        const roomSubj = data.subject || "mandarin";
+        if (roomSubj !== currentSubject) {
+          applySubjectUI(roomSubj);
+        }
         if (data.status !== "waiting") {
           alert("此房間已經開始對戰或已結束囉！");
           return;
@@ -1284,7 +1443,6 @@
         const players = data.players || {};
         let assignedSeat = null;
 
-        // Rejoin same seat if same name, otherwise fill p1 then p2
         if (players.p1 && players.p1.name === name) {
           assignedSeat = "p1";
         } else if (players.p2 && players.p2.name === name) {
@@ -1354,7 +1512,6 @@
           $("lobbyP2Status").textContent = "等待中";
         }
 
-// Start game when teacher clicks start (each student gets their own random draw)
         if (room.status === "playing" && !$("viewGame").classList.contains("active-game")) {
           $("viewGame").classList.add("active-game");
           const myQuestions = (mySeat === "p2" && room.p2Questions)
@@ -1363,7 +1520,6 @@
           startGameSession(myQuestions, room.deckTitle, room);
         }
 
-        // Sync opponent HUD and Result Comparison
         if (room.status === "playing" || room.status === "finished") {
           const oppSeat = mySeat === "p1" ? "p2" : "p1";
           const opp = players[oppSeat];
@@ -1481,7 +1637,7 @@
       } else {
         stage.classList.add("normal-bg");
         qText.style.color = "";
-        if (q.displayText.length > 5) {
+        if (q.displayText.length > 8) {
           qText.classList.add("sentence-size");
         } else {
           qText.classList.remove("sentence-size");
@@ -1578,11 +1734,12 @@
       }
     }
 
-    // Save Student Performance & Mistake Bank to Firestore (Both p1 and p2 independently save)
+    // Save Student Performance & Mistake Bank (Subject-isolated)
     async function saveStudentArchive(studentName, recordObj, mistakesArr) {
       if (!studentName) return;
-      const safeKey = studentName.trim();
-      const studentRef = doc(db, "students", safeKey);
+      const cleanName = studentName.trim();
+      const docId = getStudentDocId(cleanName);
+      const studentRef = doc(db, "students", docId);
 
       try {
         const snap = await getDoc(studentRef);
@@ -1615,7 +1772,8 @@
         if (existingHistory.length > 50) existingHistory = existingHistory.slice(0, 50);
 
         await setDoc(studentRef, {
-          name: safeKey,
+          name: cleanName,
+          subject: currentSubject,
           mistakes: existingMistakes,
           history: existingHistory,
           updatedAt: serverTimestamp()
@@ -1652,7 +1810,6 @@
         $("missedWordsBox").classList.add("hidden");
       }
 
-      // Save each student's own archive independently
       const dateStr = new Date().toLocaleDateString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
       await saveStudentArchive(
         myName,
@@ -1693,7 +1850,6 @@
           const rData = snap.data();
           const p1Done = rData.players?.p1?.finished;
           const p2Done = rData.players?.p2?.finished;
-          // Mark room finished when all joined players finish
           if ((p1Done && p2Done) || (p1Done && !rData.players?.p2) || (p2Done && !rData.players?.p1)) {
             await updateDoc(roomRef, { status: "finished" });
           }
@@ -1775,7 +1931,11 @@
         const box = $("knownStudentsChips");
         box.innerHTML = "";
         snap.forEach((docSnap) => {
-          const sName = docSnap.id;
+          const data = docSnap.data();
+          const docSubj = data.subject || "mandarin";
+          if (docSubj !== currentSubject) return;
+
+          const sName = data.name || docSnap.id.replace(/^(mandarin_|english_)/, "");
           const chip = document.createElement("button");
           chip.className = "btn-ghost";
           chip.style.fontSize = "0.8rem";
@@ -1802,14 +1962,18 @@
 
     async function fetchAndRenderStudentProfile(studentName) {
       try {
-        const snap = await getDoc(doc(db, "students", studentName));
+        let snap = await getDoc(doc(db, "students", getStudentDocId(studentName)));
+        if (!snap.exists() && currentSubject === "mandarin") {
+          snap = await getDoc(doc(db, "students", studentName));
+        }
+
         $("profileResultArea").classList.remove("hidden");
 
         if (!snap.exists()) {
           currentLoadedProfile = null;
           $("profTotalGames").textContent = "0";
           $("profAvgAcc").textContent = "--%";
-          $("profMistakeList").innerHTML = `<p class="help-text">找不到「${studentName}」的紀錄，完成一次測驗後就會自動建立專屬檔案！</p>`;
+          $("profMistakeList").innerHTML = `<p class="help-text">在「${currentSubject === "english" ? "英語區" : "華語區"}」找不到「${studentName}」的紀錄，完成一次測驗後就會自動建立專屬檔案！</p>`;
           $("profHistoryList").innerHTML = "";
           $("btnPracticeMistakes").classList.add("hidden");
           return;
@@ -1875,7 +2039,7 @@
       if (items.length === 0) return;
 
       const qList = items.slice(0, 12).map((m) => {
-        const dArr = (m.d && m.d.length >= 3) ? m.d.slice(0, 3) : ["白色", "紅色", "藍色"];
+        const dArr = (m.d && m.d.length >= 3) ? m.d.slice(0, 3) : ["選項 A", "選項 B", "選項 C"];
         const opts = shuffle([m.a, ...dArr]).map((txt) => ({ label: txt, hex: null }));
         return {
           kind: "custom",
@@ -1895,13 +2059,7 @@
       startGameSession(qList, `🔥 ${currentLoadedProfile.name} 的專屬錯題特訓`, null);
     });
 
-    // ================= TEACHER CENTER =================
-    $("btnCloseAdmin").addEventListener("click", () => {
-      if (roomsListUnsubscribe) roomsListUnsubscribe();
-      if (spectatorUnsubscribe) spectatorUnsubscribe();
-      switchView("viewRoleGate");
-    });
-
+    // ================= TEACHER CENTER SUB-TABS & ACTIONS =================
     function switchTeacherTab(tabName) {
       ["subTabMonitor", "subTabStudents", "subTabArchives", "subTabDecks"].forEach((t) => $(t).classList.remove("active"));
       ["panelMonitor", "panelStudents", "panelArchives", "panelDecks"].forEach((p) => $(p).classList.add("hidden"));
@@ -1930,21 +2088,20 @@
     $("subTabArchives").addEventListener("click", () => switchTeacherTab("archives"));
     $("subTabDecks").addEventListener("click", () => switchTeacherTab("decks"));
 
-  // Teacher Creates Room for Students (Independent Random Draw for P1 & P2)
     $("btnTeacherCreateRoom").addEventListener("click", async () => {
       const deckId = $("teacherDeckSelect").value;
       const count = parseInt($("teacherCountSelect").value, 10);
       const stroopRule = $("teacherStroopRuleSelect").value;
       const roomCode = String(Math.floor(1000 + Math.random() * 9000));
 
-      // 兩位學生各自獨立從章節大題庫隨機抽題，題目順序與內容不一定相同
       const qListP1 = buildQuestionList(deckId, count, stroopRule);
       const qListP2 = buildQuestionList(deckId, count, stroopRule);
       const deckObj = allDecks.find((d) => d.id === deckId);
-      const title = deckObj ? deckObj.title : "華語測驗";
+      const title = deckObj ? deckObj.title : "課堂測驗";
 
       try {
         await setDoc(doc(db, "rooms", roomCode), {
+          subject: currentSubject,
           status: "waiting",
           deckTitle: title,
           total: count,
@@ -1962,14 +2119,18 @@
       }
     });
 
-    // Live Room Monitor + Clean Buttons for Finished Rooms
     function startMonitoringActiveRooms() {
       if (roomsListUnsubscribe) roomsListUnsubscribe();
       roomsListUnsubscribe = onSnapshot(collection(db, "rooms"), (snap) => {
         const listEl = $("activeRoomsList");
         listEl.innerHTML = "";
         const rooms = [];
-        snap.forEach((d) => rooms.push({ code: d.id, ...d.data() }));
+        snap.forEach((d) => {
+          const data = d.data();
+          if ((data.subject || "mandarin") === currentSubject) {
+            rooms.push({ code: d.id, ...data });
+          }
+        });
 
         rooms.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
@@ -2005,7 +2166,6 @@
           statusSpan.textContent = statusLabel;
           rightDiv.appendChild(statusSpan);
 
-          // Spectate button
           const watchBtn = document.createElement("button");
           watchBtn.className = "btn-sm";
           watchBtn.style.background = "var(--primary)";
@@ -2014,8 +2174,6 @@
           watchBtn.addEventListener("click", () => spectateRoom(r.code));
           rightDiv.appendChild(watchBtn);
 
-          // If game is finished, show TWO requested buttons: Record & Delete
-// 只有「已結束」才顯示紀錄備份按鈕
           if (isFinished) {
             const saveRecBtn = document.createElement("button");
             saveRecBtn.className = "btn-sm";
@@ -2028,7 +2186,6 @@
             rightDiv.appendChild(saveRecBtn);
           }
 
-          // 無論「等候中、對戰中、已結束」，老師隨時都能刪除房間
           const delBtn = document.createElement("button");
           delBtn.className = "btn-sm";
           delBtn.style.background = "#fee2e2";
@@ -2043,7 +2200,6 @@
             }
           });
           rightDiv.appendChild(delBtn);
-         
 
           row.appendChild(leftDiv);
           row.appendChild(rightDiv);
@@ -2064,6 +2220,7 @@
 
       try {
         await setDoc(doc(db, "archived_matches", archiveId), {
+          subject: currentSubject,
           roomCode: room.code,
           date: dateStr,
           deckTitle: room.deckTitle,
@@ -2095,7 +2252,6 @@
         $("specDeckTitle").textContent = `單元：${r.deckTitle}（共 ${r.total} 題）`;
         $("specRoomStatus").textContent = r.status === "playing" ? "🔴 即時同步中" : r.status === "waiting" ? "⏳ 等候學生加入" : "✅ 已結束";
 
-        // Teacher Start Match Button
         const startBtn = $("btnTeacherStartMatch");
         if (r.status === "waiting" && (p1 || p2)) {
           startBtn.classList.remove("hidden");
@@ -2142,19 +2298,24 @@
       });
     }
 
-    // Teacher Archived Matches View
     async function loadArchivedMatches() {
       const container = $("archivedMatchesList");
       container.innerHTML = `<p class="help-text">讀取存檔中...</p>`;
       try {
         const snap = await getDocs(collection(db, "archived_matches"));
         container.innerHTML = "";
-        if (snap.empty) {
-          container.innerHTML = `<p class="help-text">目前尚無手動備份的對戰存檔。</p>`;
+        const items = [];
+        snap.forEach((d) => {
+          const data = d.data();
+          if ((data.subject || "mandarin") === currentSubject) {
+            items.push({ id: d.id, ...data });
+          }
+        });
+
+        if (items.length === 0) {
+          container.innerHTML = `<p class="help-text">目前本科尚無手動備份的對戰存檔。</p>`;
           return;
         }
-        const items = [];
-        snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
         items.sort((a, b) => (b.archivedAt?.seconds || 0) - (a.archivedAt?.seconds || 0));
 
         items.forEach((m) => {
@@ -2181,8 +2342,6 @@
       }
     }
 
-    // Teacher Student Overview
-   // Teacher Student Overview + Merge + Delete
     async function loadTeacherStudentOverview() {
       const container = $("teacherStudentCards");
       const detailBox = $("teacherSelectedStudentDetail");
@@ -2197,15 +2356,23 @@
       try {
         const snap = await getDocs(collection(db, "students"));
         container.innerHTML = "";
-        if (snap.empty) {
-          container.innerHTML = `<p class="help-text">目前尚無學生答題紀錄。</p>`;
+        const studentDocs = [];
+
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          const docSubj = data.subject || "mandarin";
+          if (docSubj === currentSubject) {
+            studentDocs.push({ docId: docSnap.id, ...data });
+          }
+        });
+
+        if (studentDocs.length === 0) {
+          container.innerHTML = `<p class="help-text">目前本科尚無學生答題紀錄。</p>`;
           return;
         }
 
-        const studentNames = [];
-        snap.forEach((docSnap) => {
-          const s = docSnap.data();
-          studentNames.push(s.name);
+        studentDocs.forEach((s) => {
+          const displayName = s.name || s.docId.replace(/^(mandarin_|english_)/, "");
           const hist = s.history || [];
           const mistakes = Object.values(s.mistakes || {}).sort((a, b) => b.count - a.count);
           const avgAcc = hist.length > 0
@@ -2216,7 +2383,7 @@
           row.className = "list-item";
           row.innerHTML = `
             <div>
-              <strong>🎓 ${s.name}</strong>
+              <strong>🎓 ${displayName}</strong>
               <div class="help-text">測驗 ${hist.length} 次 ｜ 平均正確率 ${avgAcc}% ｜ 累計錯題 ${mistakes.length} 題</div>
             </div>
             <div style="display:flex; gap:6px;">
@@ -2225,7 +2392,6 @@
             </div>
           `;
 
-          // 檢視詳情
           row.querySelector(".btn-view-student").addEventListener("click", () => {
             detailBox.classList.remove("hidden");
             const mistakeHtml = mistakes.length === 0
@@ -2235,52 +2401,49 @@
             const histHtml = hist.slice(0, 10).map((h) => `<div class="help-text">• ${h.date}｜${h.deckTitle}（${h.time}s，正確率 ${h.accuracy}%）</div>`).join("");
 
             detailBox.innerHTML = `
-              <h3 style="color:var(--primary);">📋 ${s.name} 的專屬錯題與表現報告</h3>
+              <h3 style="color:var(--primary);">📋 ${displayName} 的專屬錯題與表現報告</h3>
               <div style="margin:8px 0;"><strong>📌 高頻錯題本：</strong>${mistakeHtml}</div>
               <div style="margin-top:10px;"><strong>🕒 最近 10 次測驗紀錄：</strong>${histHtml}</div>
             `;
           });
 
-          // 刪除該學生整筆檔案
           row.querySelector(".btn-del-student").addEventListener("click", async () => {
-            if (!confirm(`確定要永久刪除學生「${s.name}」的所有成績與錯題紀錄嗎？`)) return;
-            await deleteDoc(doc(db, "students", s.name));
+            if (!confirm(`確定要永久刪除學生「${displayName}」的所有成績與錯題紀錄嗎？`)) return;
+            await deleteDoc(doc(db, "students", s.docId));
             loadTeacherStudentOverview();
           });
 
           container.appendChild(row);
+          srcSel.add(new Option(displayName, s.docId));
+          tgtSel.add(new Option(displayName, s.docId));
         });
 
-        // 填入合併下拉選單
-        studentNames.forEach((n) => {
-          srcSel.add(new Option(n, n));
-          tgtSel.add(new Option(n, n));
-        });
-        if (studentNames.length >= 2) tgtSel.selectedIndex = 1;
+        if (studentDocs.length >= 2) tgtSel.selectedIndex = 1;
       } catch (e) {
         container.innerHTML = `<p class="help-text">讀取失敗：${e.message}</p>`;
       }
     }
 
-    // 執行合併 A 名到 B 名
     $("btnMergeStudentRecords").addEventListener("click", async () => {
-      const sourceName = $("mergeSourceSelect").value;
-      const targetName = $("mergeTargetSelect").value;
-      if (!sourceName || !targetName || sourceName === targetName) {
+      const sourceDocId = $("mergeSourceSelect").value;
+      const targetDocId = $("mergeTargetSelect").value;
+      if (!sourceDocId || !targetDocId || sourceDocId === targetDocId) {
         alert("請選擇兩個不同的學生名字進行合併！");
         return;
       }
-      if (!confirm(`確定要將「${sourceName}」的所有錯題與測驗紀錄合併到「${targetName}」，並刪除「${sourceName}」嗎？`)) return;
+      const sourceLabel = $("mergeSourceSelect").selectedOptions[0].textContent;
+      const targetLabel = $("mergeTargetSelect").selectedOptions[0].textContent;
+
+      if (!confirm(`確定要將「${sourceLabel}」的所有錯題與測驗紀錄合併到「${targetLabel}」，並刪除「${sourceLabel}」嗎？`)) return;
 
       try {
-        const srcSnap = await getDoc(doc(db, "students", sourceName));
-        const tgtSnap = await getDoc(doc(db, "students", targetName));
+        const srcSnap = await getDoc(doc(db, "students", sourceDocId));
+        const tgtSnap = await getDoc(doc(db, "students", targetDocId));
         if (!srcSnap.exists() || !tgtSnap.exists()) return;
 
         const srcData = srcSnap.data();
         const tgtData = tgtSnap.data();
 
-        // 1. 合併錯題次數
         const mergedMistakes = { ...(tgtData.mistakes || {}) };
         Object.entries(srcData.mistakes || {}).forEach(([qKey, mItem]) => {
           if (!mergedMistakes[qKey]) {
@@ -2290,33 +2453,34 @@
           }
         });
 
-        // 2. 合併歷史紀錄
         const mergedHistory = [...(tgtData.history || []), ...(srcData.history || [])];
 
-        await setDoc(doc(db, "students", targetName), {
-          name: targetName,
+        await setDoc(doc(db, "students", targetDocId), {
+          name: targetLabel,
+          subject: currentSubject,
           mistakes: mergedMistakes,
           history: mergedHistory,
           updatedAt: serverTimestamp()
         });
 
-        // 3. 刪除原本打錯名字的檔案
-        await deleteDoc(doc(db, "students", sourceName));
-        alert(`已成功將「${sourceName}」合併至「${targetName}」！`);
+        await deleteDoc(doc(db, "students", sourceDocId));
+        alert(`已成功將「${sourceLabel}」合併至「${targetLabel}」！`);
         loadTeacherStudentOverview();
       } catch (e) {
         alert("合併失敗：" + e.message);
       }
     });
 
-  function renderAdminDeckList() {
+    function renderAdminDeckList() {
       const container = $("customDeckList");
       container.innerHTML = "";
-      if (customDecks.length === 0) {
-        container.innerHTML = `<p class="help-text">目前尚無自訂雲端題庫，上方新增後會立即顯示在這裡。</p>`;
+      const subjDecks = customDecks.filter((d) => (d.subject || "mandarin") === currentSubject);
+
+      if (subjDecks.length === 0) {
+        container.innerHTML = `<p class="help-text">目前本科尚無自訂雲端題庫，上方新增後會立即顯示在這裡。</p>`;
         return;
       }
-      customDecks.forEach((d) => {
+      subjDecks.forEach((d) => {
         const row = document.createElement("div");
         row.className = "list-item";
         row.innerHTML = `
@@ -2330,7 +2494,6 @@
           </div>
         `;
 
-        // 追加新題目到現有單元
         row.querySelector(".btn-append-deck").addEventListener("click", async () => {
           const raw = prompt(`請貼上要追加進「${d.title}」的題目\n（每行一題：題目 | 正解 | 干擾1 | 干擾2 | 干擾3）：`);
           if (!raw || !raw.trim()) return;
@@ -2355,13 +2518,11 @@
           await initCloudData();
         });
 
-        // 刪除單元
         row.querySelector(".btn-del-deck").addEventListener("click", async () => {
           if (!confirm(`確定要刪除「${d.title}」嗎？`)) return;
           await deleteDoc(doc(db, "decks", d.id));
           await initCloudData();
         });
-
         container.appendChild(row);
       });
     }
@@ -2394,9 +2555,10 @@
         return;
       }
 
-      const newId = "deck_" + Date.now();
+      const newId = `${currentSubject}_deck_${Date.now()}`;
       try {
         await setDoc(doc(db, "decks", newId), {
+          subject: currentSubject,
           title,
           questions: parsedQuestions,
           createdAt: serverTimestamp()
@@ -2414,4 +2576,3 @@
   </script>
 </body>
 </html>
-
